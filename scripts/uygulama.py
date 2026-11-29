@@ -298,10 +298,20 @@ def main():
     }
     veri["kampanya"], veri["gunler"] = kampanyalar(R)
     sablon = (Path(__file__).parent / "uygulama_sablon.html").read_text(encoding="utf-8")
-    js = json.dumps(veri, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    html = sablon.replace("/*__VERI__*/null", js)
+    js = json.dumps(veri, ensure_ascii=False, separators=(",", ":"))
+    # 1) Yerel tek dosya: veri gömülü, çift tıklayınca açılır
+    html = sablon.replace("/*__VERI__*/null", js.replace("</", "<\\/"))
     yol = C.CIKTI / "SAYMAR_Uygulama.html"
     yol.write_text(html, encoding="utf-8")
+    # 2) claude.ai sayfası (telefonda açmak için): veri ayrı veri.json, sayfa iskeletsiz
+    ad = C.CIKTI / "telefon"; ad.mkdir(exist_ok=True)
+    (ad / "veri.json").write_text(js, encoding="utf-8")
+    sayfa = sablon.replace("/*__VERI__*/null", "null").replace('"/*__MOD__*/yerel"', '"artifact"')
+    bas = sayfa.index("<title>"); son = sayfa.index("</head>")
+    ust = sayfa[bas:son].replace('<meta name="viewport" content="width=device-width, initial-scale=1">\n', "")
+    govde = sayfa[sayfa.index("<body>") + 6: sayfa.rindex("</body>")]
+    ust = ust.replace("</title>", '</title>\n<meta name="claude:viewport-fit-sides" content="cover">', 1)
+    (ad / "index.html").write_text(ust + govde, encoding="utf-8")
     print(f"SAYMAR_Uygulama.html: {len(urunler):,} ürün, {len(fiyat):,} fiyat önerisi, {len(plan)} sipariş planı, "
           f"{len(veri['kampanya'])} kampanya | {yol.stat().st_size/1e6:.1f} MB")
 

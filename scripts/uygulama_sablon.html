@@ -12,7 +12,7 @@
   --altin:#b98a2e; --kiremit:#b4472f; --kiremit-acik:#f6e2dc; --yesil-acik:#dcefe3;
   --s1:#15875c; --s2:#e08a16; --s3:#2a78c2; --s4:#c9433a; --s5:#9a52b5; --s6:#6f9d1a; --diger:#b9b2a3;
   --golge:0 1px 2px rgba(15,53,39,.06),0 4px 16px rgba(15,53,39,.06);
-  --r:14px;
+  --r:14px; color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -140,8 +140,12 @@ th.yapis{z-index:3;background:var(--y50)}
 .kapat{position:absolute;right:16px;top:14px;border:none;background:var(--krem2);width:42px;height:42px;border-radius:50%;font-size:22px;cursor:pointer;color:var(--y800)}
 .bos-durum{text-align:center;color:var(--metin2);padding:30px}
 .sekme{display:flex;gap:8px;flex-wrap:wrap}
+#bildirim{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--y900);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;transition:.2s;z-index:60;max-width:min(92vw,520px);text-align:center;pointer-events:none}
+#bildirim.acik{opacity:1;transform:translateX(-50%) translateY(0)}
+.ana{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}
 @media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}}
-@media (max-width:820px){.uyg{grid-template-columns:1fr}.yan{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.yan .alt-not,.logo small{display:none}.menu{padding:9px 11px;font-size:14.5px}.ana{padding:16px}.pasta-izgara{grid-template-columns:1fr}.gun{min-height:70px}.gantt{grid-template-columns:140px repeat(12,minmax(0,1fr))}}
+@media (max-width:820px){.uyg{grid-template-columns:minmax(0,1fr)}.yan{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:10px max(12px,env(safe-area-inset-left,0px)) 10px max(12px,env(safe-area-inset-right,0px));scrollbar-width:none}.yan::-webkit-scrollbar{display:none}.logo{padding:0 6px 0 0}.logo .rozet{width:36px;height:36px;font-size:17px}.logo b,.yan .alt-not,.logo small{display:none}.menu{padding:9px 12px;font-size:14.5px;white-space:nowrap;flex:none}.menu svg{width:18px;height:18px}.ana{padding:16px max(16px,env(safe-area-inset-right,0px)) 50px max(16px,env(safe-area-inset-left,0px))}h1{font-size:23px}.kpi .deger{font-size:24px}.sec{min-width:0;flex:1 1 140px}.arama{font-size:16px}.etiket{min-width:auto}.alan{grid-template-columns:1fr}.pencere{padding:18px 16px}.pasta-izgara{grid-template-columns:1fr}.gun{min-height:70px}.gantt{grid-template-columns:140px repeat(12,minmax(0,1fr))}}
+@media (max-width:520px){.g4{grid-template-columns:1fr}.kpi .deger{font-size:26px}.gun{min-height:58px;padding:3px}.gun .no{font-size:12px}.kmp,.ozel{font-size:10px;padding:1px 3px}.takvim{gap:3px}.cip{padding:6px 11px;font-size:14px}}
 @media print{.yan,.filtre,.dugme,.hizli{display:none!important}.uyg{display:block}.ana{padding:0}.kart{box-shadow:none}}
 </style>
 </head>
@@ -150,7 +154,7 @@ th.yapis{z-index:3;background:var(--y50)}
   <nav class="yan" id="yan">
     <div class="logo"><div class="rozet">S</div><div><b>SAYMAR</b><small>Satış ve Satın Alma Paneli</small></div></div>
   </nav>
-  <main class="ana" id="icerik"></main>
+  <main class="ana" id="icerik"><div class="kart bos-durum">Satış verisi yükleniyor…</div></main>
 </div>
 <div id="ipucu"></div>
 <div class="perde" id="perde" role="dialog" aria-modal="true"><div class="pencere" id="pencere"></div></div>
@@ -158,7 +162,8 @@ th.yapis{z-index:3;background:var(--y50)}
 <script id="veri" type="application/json">/*__VERI__*/null</script>
 <script>
 "use strict";
-const V = JSON.parse(document.getElementById("veri").textContent);
+const MOD = "/*__MOD__*/yerel";   // "yerel" = tek dosya (veri gömülü), "artifact" = claude.ai sayfası (veri.json)
+function basla(V){
 const AY = V.aylar, AYT = V.aylarTam, GUN = V.gun;
 const RENK = ["--s1","--s2","--s3","--s4","--s5","--s6"].map(v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim());
 const DIGER = getComputedStyle(document.documentElement).getPropertyValue("--diger").trim();
@@ -282,6 +287,8 @@ const IP=document.getElementById("ipucu");
 function ipucuGoster(e,html){ IP.innerHTML=html; IP.style.opacity=1; const x=Math.min(e.clientX+14, innerWidth-IP.offsetWidth-10); IP.style.left=x+"px"; IP.style.top=(e.clientY+14)+"px"; }
 function ipucuGizle(){ IP.style.opacity=0; }
 document.addEventListener("mousemove",e=>{ const t=e.target.closest("[data-ip]"); if(t) ipucuGoster(e,t.dataset.ip); else ipucuGizle(); });
+let ipZam; document.addEventListener("touchstart",e=>{ const t=e.target.closest("[data-ip]"); if(!t) return; const d=e.touches[0];
+  ipucuGoster({clientX:Math.max(10,d.clientX-140),clientY:d.clientY-90},t.dataset.ip); clearTimeout(ipZam); ipZam=setTimeout(ipucuGizle,2600); },{passive:true});
 
 /* ---------- Grafikler (SVG) ---------- */
 function cubukGrafik(etiketler, degerler, o={}){
@@ -317,7 +324,16 @@ function ilkNVeDiger(liste, n, al, ad){ const s=[...liste].sort((a,b)=>al(b)-al(
   if(kalan>0) ilk.push({ad: s.length-n===1? ad(s[n]) : `Diğer (${nf0.format(s.length-n)} kalem)`,deger:kalan,renk:DIGER}); return ilk; }
 
 /* ---------- CSV ---------- */
+function bildir(metin){ let t=document.getElementById("bildirim"); if(!t){ t=document.createElement("div"); t.id="bildirim"; document.body.appendChild(t); }
+  t.textContent=metin; t.classList.add("acik"); clearTimeout(t._z); t._z=setTimeout(()=>t.classList.remove("acik"),3500); }
 function csvIndir(ad, basliklar, satirlar){
+  if(MOD==="artifact"){ // claude.ai sayfası dosya indiremez: tabloyu panoya kopyala, Excel'e yapıştırılır
+    const h=v=>{ if(v==null) return ""; if(typeof v==="number") return String(v).replace(".",","); return String(v).replace(/[\t\n]/g," "); };
+    const metin=[basliklar,...satirlar].map(r=>r.map(h).join("\t")).join("\n");
+    const yedek=()=>{ const ta=document.createElement("textarea"); ta.value=metin; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select();
+      let ok=false; try{ ok=document.execCommand("copy"); }catch(e){} ta.remove(); bildir(ok? "Tablo kopyalandı. Excel'i açıp yapıştırın (Ctrl+V)." : "Kopyalanamadı. Bilgisayardaki dosyadan Excel'e aktarın."); };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(metin).then(()=>bildir(`Tablo kopyalandı (${satirlar.length} satır). Excel'i açıp yapıştırın (Ctrl+V).`),yedek); else yedek();
+    return; }
   const h=v=>{ if(v==null) return ""; if(typeof v==="number") return String(v).replace(".",","); const s=String(v); return /[;"\n]/.test(s)? '"'+s.replace(/"/g,'""')+'"' : s; };
   const metin="﻿"+[basliklar,...satirlar].map(r=>r.map(h).join(";")).join("\r\n");
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([metin],{type:"text/csv;charset=utf-8"})); a.download=ad; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
@@ -336,7 +352,7 @@ function sAna(){
   const top5=[...L].sort((a,b)=>b._ciro-a._ciro).slice(0,8);
   const yak=yaklasanKampanyalar(3); const sipAy=0; const artir=V.siparis.filter(p=>p.act[1]&&p.act[1].startsWith("ARTIR")).slice(0,6);
   I().innerHTML=`<div class="baslik"><div><h1>Hoş geldiniz</h1><p class="alt-yazi">Rakip marketin satışlarını buradan inceleyin. Seçili dönem: <b>${ayMetni()}</b></p></div>
-   <button class="dugme ikincil" onclick="window.print()">${ikon("yazdir")} Yazdır</button></div>
+   ${MOD==="artifact"?"":`<button class="dugme ikincil" onclick="window.print()">${ikon("yazdir")} Yazdır</button>`}</div>
    ${filtreCubugu(false)}
    <div class="izgara g4">
     ${kpi("Toplam ciro",TL(top.c),"Satışların toplam tutarı")}
@@ -364,7 +380,7 @@ const kpi=(et,d,n)=>`<div class="kart kpi"><div class="et">${et}</div><div class
 /* --- Ürünler --- */
 function sUrunler(){
   I().innerHTML=`<div class="baslik"><div><h1>Ürün Ara ve Satışlar</h1><p class="alt-yazi">Arama kutusuna yazın, ay/bölüm/marka seçin. Bir ürüne tıklayınca ay ay detayı açılır.</p></div>
-   <button class="dugme ikincil" id="csvU">${ikon("indir")} Excel'e aktar</button></div>${filtreCubugu(true)}<div id="sonucOzet" class="kart" style="margin-bottom:14px"></div><div id="tablo"></div>`;
+   <button class="dugme ikincil" id="csvU">${ikon("indir")} ${MOD==="artifact"?"Excel için kopyala":"Excel'e aktar"}</button></div>${filtreCubugu(true)}<div id="sonucOzet" class="kart" style="margin-bottom:14px"></div><div id="tablo"></div>`;
   filtreBagla(); urunTablosuGuncelle();
   document.getElementById("csvU").onclick=()=>{ const L=aramaSonucu().liste; csvIndir("saymar_urunler.csv",["Ürün","Marka","Bölüm","Grup","Hacim","Adet","Ciro TL","Kâr TL","Kâr oranı %","Sınıf"],
     L.map(u=>[u.ad,u.marka,u.ana,u.alt,u.hacim,Math.round(u._adet*100)/100,Math.round(u._ciro),Math.round(u._kar),isNaN(u._oran)?"":Math.round(u._oran*1000)/10,ABC_AD[u.abc]])); };
@@ -415,7 +431,7 @@ function sMarkalar(){
     detay=`<div class="kart" style="margin-bottom:18px"><h2>${esc(D.marka)} — aylık ciro</h2><div class="grafik">${cubukGrafik(AY.map((a,i)=>a+(i===8?"*":"")),aylik,{vurgu:[...D.aylar]})}</div>
       <h2 style="margin-top:14px">${esc(D.marka)} ürünleri</h2>${urn.sort((a,b)=>b._ciro-a._ciro).slice(0,15).map(u=>`<div class="liste-satir" onclick="urunAc('${esc(u.id)}')"><span>${esc(baslikHarf(u.ad))} <span class="kucuk">· ${esc(u.alt)}</span></span><span><b>${TL(u._ciro)}</b> <span class="kucuk">${SAY(u._adet)} adet</span></span></div>`).join("")}</div>`; }
   I().innerHTML=`<div class="baslik"><div><h1>Markalar</h1><p class="alt-yazi">Hangi marka ne kadar satıyor? Bir markaya tıklayın, ay ay satışı ve ürünleri açılsın.</p></div>
-   <button class="dugme ikincil" id="csvM">${ikon("indir")} Excel'e aktar</button></div>${filtreCubugu(false)}
+   <button class="dugme ikincil" id="csvM">${ikon("indir")} ${MOD==="artifact"?"Excel için kopyala":"Excel'e aktar"}</button></div>${filtreCubugu(false)}
    <div class="kart" style="margin-bottom:18px"><h2>Marka payları (ciro)</h2>${pasta(ilkNVeDiger(liste,6,x=>x.c,x=>x.ad),{orta:"Ciro"})}</div>${detay}
    <div class="tablo-kutu"><table><thead><tr><th>Sıra</th><th>Marka</th><th>Ana grup</th><th class="sayi">Ürün sayısı</th><th class="sayi">Adet</th><th class="sayi">Ciro</th><th class="sayi">Pay</th><th class="sayi">Kâr</th><th class="sayi">Kâr oranı</th></tr></thead><tbody>
    ${liste.slice(0,D.goster).map((m,i)=>`<tr class="tik" data-marka="${esc(m.ad)}"><td class="kucuk">${i+1}</td><td class="urun-ad">${esc(m.ad)}</td><td class="kucuk">${esc([...m.alt.entries()].sort((a,b)=>b[1]-a[1])[0][0])}</td><td class="sayi">${m.n}</td><td class="sayi">${SAY(m.a)}</td><td class="sayi"><b>${TL(m.c)}</b></td><td class="sayi">${YUZ(m.c/top)}</td><td class="sayi">${TL(m.k)}</td><td class="sayi">${YUZ(m.c?m.k/m.c:NaN)}</td></tr>`).join("")}
@@ -497,7 +513,7 @@ function rolAciklama(r){ return {Trafik:"Bu ürün müşteri çeker (çok satıl
 function sFiyat(){
   const havuz=filtreli().filter(u=>V.fiyat[u.id]); const {liste,oneri}=ara(D.sorgu,havuz); if(!D.sorgu) liste.sort((a,b)=>b.ciro.reduce((x,y)=>x+y,0)-a.ciro.reduce((x,y)=>x+y,0));
   const m=D.fiyatAy; const g=liste.slice(0,D.goster);
-  I().innerHTML=`<div class="baslik"><div><h1>Fiyat Önerileri</h1><p class="alt-yazi">Her ürün için ay ay önerilen raf fiyatı (Aralık 2026 – Kasım 2027).</p></div><button class="dugme ikincil" id="csvF">${ikon("indir")} Tüm ayları Excel'e aktar</button></div>
+  I().innerHTML=`<div class="baslik"><div><h1>Fiyat Önerileri</h1><p class="alt-yazi">Her ürün için ay ay önerilen raf fiyatı (Aralık 2026 – Kasım 2027).</p></div><button class="dugme ikincil" id="csvF">${ikon("indir")} ${MOD==="artifact"?"Tüm ayları Excel için kopyala":"Tüm ayları Excel'e aktar"}</button></div>
    <div class="bilgi" style="margin-bottom:14px"><b>Fiyat nasıl hesaplandı?</b> Rakibin bu ürünü en son sattığı fiyat alındı. Rakip 2026'da fiyatlarını her ay ortalama %${nf1.format(Object.values(V.enflasyon).reduce((a,b)=>a+b,0)/Object.keys(V.enflasyon).length)} artırdı; bu artış ileriki aylara eklendi.
    Sonra ürünün rolüne göre ayar yapıldı: <b>Müşteri çeken</b> ürünler %3 ucuz, <b>Kârlı/turist</b> ürünler yoğun sezonda %5 pahalı. Fiyat hiçbir zaman alış fiyatının %12 üstünün altına inmez (müşteri çeken ürünlerde %3). <b>Tütün ürünlerinde</b> fiyatı dağıtıcı belirlediği için rakibin güncel fiyatı aynen önerildi. Fiyatlar rakibin kullandığı biçime yuvarlandı (ör. 149,99).</div>
    ${filtreCubugu(true).replace(/<div class="satir"><span class="etiket">Aylar<\/span>[\s\S]*?<\/div>\s*<div class="satir"><span class="etiket">Bölüm/,'<div class="satir"><span class="etiket">Bölüm')}
@@ -522,7 +538,7 @@ function sSiparis(){
   let plan=V.siparis.filter(p=>{ const u=UID.get(p.id); return (!D.ana||u.ana===D.ana)&&(!D.alt||u.alt===D.alt)&&(!D.marka||u.marka===D.marka); });
   if(D.sorgu){ const izin=new Set(ara(D.sorgu,plan.map(p=>UID.get(p.id))).liste.map(u=>u.id)); plan=plan.filter(p=>izin.has(p.id)); }
   I().innerHTML=`<div class="baslik"><div><h1>Sipariş Planı — 100 ürün</h1><p class="alt-yazi">En çok kâr bırakan, her ay satılan 100 ürün için ay ay sipariş miktarı. Yeşil ▲ = siparişi artır, kırmızı ▼ = azalt.</p></div>
-    <button class="dugme ikincil" id="csvS">${ikon("indir")} Excel'e aktar</button></div>
+    <button class="dugme ikincil" id="csvS">${ikon("indir")} ${MOD==="artifact"?"Excel için kopyala":"Excel'e aktar"}</button></div>
    <div class="bilgi" style="margin-bottom:14px"><b>Nasıl okunur?</b> Her kutudaki sayı o ay sipariş etmeniz önerilen adettir. İlk iki ay rakibin satışının %65'i, sonraki iki ay %80'i, sonra tamamı alındı (yeni mağaza yavaş başlar).
      İtalik sayılar Ekim–Aralık gibi veride olmayan aylar için tahmindir. <b>Artışa bir ay önceden, ayın ikinci yarısında başlayın</b>; böylece yoğunluk geldiğinde raf dolu olur. Gerçek satışınız belli oldukça bu rakamları güncelleyin. <br><b>Not:</b> 2026'da Ramazan Mart'taydı, 2027'de yaklaşık 8 Şubat – 8 Mart. Bu yüzden Mart düşüşünün bir kısmı Şubat'a kayabilir; alkol ve tütün siparişini Şubat'ta da temkinli verin.</div>
    ${filtreCubugu(true).replace(/<div class="satir"><span class="etiket">Aylar<\/span>[\s\S]*?<\/div>\s*<div class="satir"><span class="etiket">Bölüm/,'<div class="satir"><span class="etiket">Bölüm')}
@@ -537,7 +553,7 @@ function sSiparis(){
 function sAlmayin(){
   let L=filtreli().filter(u=>u.olu); if(D.sorgu) L=ara(D.sorgu,L).liste; else L.sort((a,b)=>a.ana.localeCompare(b.ana,"tr")||b.ciro.reduce((x,y)=>x+y,0)-a.ciro.reduce((x,y)=>x+y,0));
   const g=L.slice(0,D.goster);
-  I().innerHTML=`<div class="baslik"><div><h1>Almayın Listesi</h1><p class="alt-yazi">Rakipte çok az satan ürünler. İlk alımda bunları almayın ya da çok az alın.</p></div><button class="dugme ikincil" id="csvA">${ikon("indir")} Excel'e aktar</button></div>
+  I().innerHTML=`<div class="baslik"><div><h1>Almayın Listesi</h1><p class="alt-yazi">Rakipte çok az satan ürünler. İlk alımda bunları almayın ya da çok az alın.</p></div><button class="dugme ikincil" id="csvA">${ikon("indir")} ${MOD==="artifact"?"Excel için kopyala":"Excel'e aktar"}</button></div>
    <div class="bilgi" style="margin-bottom:14px">Ölçüt: 8,5 ayda <b>10 adetten az</b> satmış ya da <b>Temmuz–Eylül arasında hiç satmamış</b> ürünler (${nf0.format(U.filter(u=>u.olu).length)} ürün). Kışın satıp yazın satmayan bazı ürünler de burada olabilir; ürüne tıklayıp aylarına bakın.</div>
    ${filtreCubugu(true).replace(/<div class="satir"><span class="etiket">Aylar<\/span>[\s\S]*?<\/div>\s*<div class="satir"><span class="etiket">Bölüm/,'<div class="satir"><span class="etiket">Bölüm')}
    <div class="tablo-kutu"><table><thead><tr><th>Ürün</th><th>Grup</th><th class="sayi">Toplam adet</th><th class="sayi">Ciro</th><th>Neden</th></tr></thead><tbody>
@@ -572,7 +588,14 @@ function sYardim(){
 }
 
 /* ---------- Başlat ---------- */
+Object.assign(window,{urunAc,git,kampanyaAc,pencereKapat});
 hesapla(); menuCiz(); ciz();
+}
+(function(){ const el=document.getElementById("veri"); const ham=el? el.textContent.trim() : "";
+  if(ham && ham!=="null"){ basla(JSON.parse(ham)); return; }
+  fetch("veri.json").then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(basla)
+    .catch(()=>{ document.getElementById("icerik").innerHTML='<div class="kart bos-durum">Veri yüklenemedi. Sayfayı yenileyin.</div>'; });
+})();
 </script>
 </body>
 </html>
