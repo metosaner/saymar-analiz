@@ -16,7 +16,7 @@ BURASI = Path(__file__).resolve().parent
 sys.path.insert(0, str(BURASI))
 import config as C
 
-ADIMLAR = ["veri_hazirla", "siniflandir", "analiz", "rapor_excel", "kampanya"]
+ADIMLAR = ["veri_hazirla", "siniflandir", "analiz", "rapor_excel", "kampanya", "uygulama"]
 
 
 def recalc_yolu():
