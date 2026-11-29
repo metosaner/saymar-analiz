@@ -1,0 +1,2 @@
+Inter yazı tipi (Inter_400Regular.ttf, Inter_700Bold.ttf): SIL Open Font License 1.1 — https://github.com/rsms/inter
+Paket: @expo-google-fonts/inter 0.2.3 (MIT)

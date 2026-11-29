@@ -15,8 +15,10 @@
   --r:14px; color-scheme:light;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%}
-body{background:var(--krem);color:var(--metin);font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:16px;line-height:1.45}
+body{background:var(--krem);color:var(--metin);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.47;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.01em}
+h1,h2,h3,.kpi .deger,.logo b{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:-.022em}
 button,input,select{font:inherit;color:inherit}
 .uyg{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
 /* ---- yan menü ---- */
@@ -143,11 +145,45 @@ th.yapis{z-index:3;background:var(--y50)}
 #bildirim{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--y900);color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;transition:.2s;z-index:60;max-width:min(92vw,520px);text-align:center;pointer-events:none}
 #bildirim.acik{opacity:1;transform:translateX(-50%) translateY(0)}
 .ana{padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}
+.sayac{margin-left:auto;background:var(--altin);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 8px}
+.menu.aktif .sayac{background:var(--y700)}
+.arti{border:1.5px solid var(--y200);background:var(--y50);color:var(--y700);width:32px;height:32px;border-radius:9px;display:inline-grid;place-items:center;cursor:pointer;flex:none}
+.arti:hover{background:var(--y700);color:#fff;border-color:var(--y700)} .arti svg{width:16px;height:16px}
+.baglanti{all:unset;color:var(--y600);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.adet-gir{width:96px;text-align:right;padding:7px 9px;border:1.5px solid var(--cizgi);border-radius:8px;background:#fff;font-variant-numeric:tabular-nums}
+.not-gir{width:100%;min-width:120px;padding:7px 9px;border:1.5px solid var(--cizgi);border-radius:8px;background:#fff}
+.kucuk-d{padding:7px 11px;font-size:13.5px}
+.rehber{background:var(--kart);border:1px solid var(--y200);border-radius:12px;padding:10px 16px;margin-bottom:16px}
+.rehber summary{cursor:pointer;font-weight:650;color:var(--y800);display:flex;align-items:center;gap:8px;list-style:none}
+.rehber summary::-webkit-details-marker{display:none} .rehber summary svg{width:20px;height:20px}
+.rehber ul{margin:8px 0 2px;padding-left:22px;display:flex;flex-direction:column;gap:4px;color:var(--metin)}
+/* ---- asistan ---- */
+.bot-ac{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:9px;border:none;background:var(--y800);color:#fff;padding:14px 20px 14px 16px;border-radius:999px;font-weight:650;font-size:16px;box-shadow:0 10px 28px rgba(15,53,39,.32);cursor:pointer}
+.bot-ac:hover{background:var(--y700)} .bot-ac svg{width:24px;height:24px}
+.bot-panel{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:46;width:min(420px,calc(100vw - 32px));height:min(640px,calc(100vh - 60px));background:var(--krem);border:1px solid var(--cizgi);border-radius:20px;box-shadow:0 24px 60px rgba(15,53,39,.3);display:flex;flex-direction:column;overflow:hidden}
+.bot-panel header{background:var(--y800);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.bot-panel header small{display:block;color:#bcd3c4;font-size:12.5px} .bot-panel header button{border:none;background:rgba(255,255,255,.12);color:#fff;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer}
+.bot-mesaj{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.bot-balon{max-width:92%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.45}
+.bot-balon.ben{align-self:flex-end;background:var(--y700);color:#fff;border-bottom-right-radius:5px}
+.bot-balon.bot{align-self:flex-start;background:#fff;border:1px solid var(--cizgi);border-bottom-left-radius:5px}
+.bot-balon ul,.bot-balon ol{margin:6px 0;padding-left:20px} .bot-balon li{margin:2px 0}
+.bot-balon table{font-size:13.5px} .bot-balon td,.bot-balon th{padding:6px 8px}
+.bot-btn{border:1.5px solid var(--y200);background:var(--y50);color:var(--y800);padding:6px 11px;border-radius:999px;font-size:13.5px;font-weight:600;cursor:pointer;margin:6px 6px 0 0}
+.bot-btn:hover{background:var(--y700);color:#fff;border-color:var(--y700)}
+.bot-kart{background:var(--krem);border:1px solid var(--cizgi);border-left:4px solid var(--y600);border-radius:10px;padding:9px 11px;margin:8px 0}
+.bot-ornek{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:1px solid var(--cizgi);scrollbar-width:none}
+.bot-ornek .cip{white-space:nowrap;font-size:13.5px;padding:6px 11px}
+.bot-panel form{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--cizgi);background:var(--kart)}
+.bot-panel input{flex:1;min-width:0;border:1.5px solid var(--cizgi);border-radius:12px;padding:12px 14px;font-size:16px;background:#fff}
+.bot-panel form button{border:none;background:var(--y700);color:#fff;width:48px;border-radius:12px;font-size:18px;cursor:pointer}
+@media (max-width:820px){.bot-ac span{display:none}.bot-ac{padding:15px}.bot-panel{right:0;left:0;bottom:0;width:100%;height:82vh;border-radius:20px 20px 0 0}}
 @media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}}
 @media (max-width:820px){.uyg{grid-template-columns:minmax(0,1fr)}.yan{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:10px max(12px,env(safe-area-inset-left,0px)) 10px max(12px,env(safe-area-inset-right,0px));scrollbar-width:none}.yan::-webkit-scrollbar{display:none}.logo{padding:0 6px 0 0}.logo .rozet{width:36px;height:36px;font-size:17px}.logo b,.yan .alt-not,.logo small{display:none}.menu{padding:9px 12px;font-size:14.5px;white-space:nowrap;flex:none}.menu svg{width:18px;height:18px}.ana{padding:16px max(16px,env(safe-area-inset-right,0px)) 50px max(16px,env(safe-area-inset-left,0px))}h1{font-size:23px}.kpi .deger{font-size:24px}.sec{min-width:0;flex:1 1 140px}.arama{font-size:16px}.etiket{min-width:auto}.alan{grid-template-columns:1fr}.pencere{padding:18px 16px}.pasta-izgara{grid-template-columns:1fr}.gun{min-height:70px}.gantt{grid-template-columns:140px repeat(12,minmax(0,1fr))}}
 @media (max-width:520px){.g4{grid-template-columns:1fr}.kpi .deger{font-size:26px}.gun{min-height:58px;padding:3px}.gun .no{font-size:12px}.kmp,.ozel{font-size:10px;padding:1px 3px}.takvim{gap:3px}.cip{padding:6px 11px;font-size:14px}}
 @media print{.yan,.filtre,.dugme,.hizli{display:none!important}.uyg{display:block}.ana{padding:0}.kart{box-shadow:none}}
 </style>
+<!--__KUTUPHANE__-->
 </head>
 <body>
 <div class="uyg">
@@ -239,14 +275,14 @@ const IKON = {
   siparis:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',
   almayin:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
   yardim:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/>',
-  indir:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>', yazdir:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>'
+  indir:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>', pdf:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>', sepet:'<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>', arti:'<path d="M12 5v14M5 12h14"/>', yazdir:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>'
 };
 const ikon = (k,cls="") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true">${IKON[k]}</svg>`;
 const SAYFALAR = [
   ["anasayfa","Ana Sayfa"],["urunler","Ürün Ara ve Satışlar"],["markalar","Markalar"],["enler","En Çok / En Az Satanlar"],
-  ["takvim","Kampanya Takvimi"],["fiyat","Fiyat Önerileri"],["siparis","Sipariş Planı (100 ürün)"],["almayin","Almayın Listesi"],["yardim","Nasıl Kullanılır?"]];
+  ["takvim","Kampanya Takvimi"],["fiyat","Fiyat Önerileri"],["siparis","Sipariş Planı (100 ürün)"],["almayin","Almayın Listesi"],["sepet","Sipariş Listesi"],["yardim","Nasıl Kullanılır?"]];
 function menuCiz(){ const y=document.getElementById("yan"); y.querySelectorAll(".menu,.alt-not").forEach(e=>e.remove());
-  SAYFALAR.forEach(([k,ad])=>{ const b=document.createElement("button"); b.className="menu"+(D.sayfa===k?" aktif":""); b.innerHTML=ikon(k)+`<span>${ad}</span>`; b.onclick=()=>git(k); y.appendChild(b); });
+  SAYFALAR.forEach(([k,ad])=>{ const b=document.createElement("button"); b.className="menu"+(D.sayfa===k?" aktif":""); b.innerHTML=ikon(k)+`<span>${ad}</span>`+(k==="sepet"&&typeof SEPET!=="undefined"&&SEPET.size?`<span class="sayac">${SEPET.size}</span>`:""); b.onclick=()=>git(k); y.appendChild(b); });
   const n=document.createElement("div"); n.className="alt-not"; n.innerHTML="Veri: rakip market, Ocak – 15 Eylül 2026.<br>Tutarlar TL, KDV dahil."; y.appendChild(n); }
 function git(k){ D.sayfa=k; D.goster=50; menuCiz(); ciz(); window.scrollTo(0,0); }
 
@@ -340,7 +376,7 @@ function csvIndir(ad, basliklar, satirlar){
 }
 
 /* ================= SAYFALAR ================= */
-function ciz(){ const f={anasayfa:sAna,urunler:sUrunler,markalar:sMarkalar,enler:sEnler,takvim:sTakvim,fiyat:sFiyat,siparis:sSiparis,almayin:sAlmayin,yardim:sYardim}[D.sayfa]; f(); }
+function ciz(){ const f={anasayfa:sAna,urunler:sUrunler,markalar:sMarkalar,enler:sEnler,takvim:sTakvim,fiyat:sFiyat,siparis:sSiparis,almayin:sAlmayin,sepet:sSepet,yardim:sYardim}[D.sayfa]; f(); }
 const I=()=>document.getElementById("icerik");
 
 function sAna(){
@@ -352,8 +388,8 @@ function sAna(){
   const top5=[...L].sort((a,b)=>b._ciro-a._ciro).slice(0,8);
   const yak=yaklasanKampanyalar(3); const sipAy=0; const artir=V.siparis.filter(p=>p.act[1]&&p.act[1].startsWith("ARTIR")).slice(0,6);
   I().innerHTML=`<div class="baslik"><div><h1>Hoş geldiniz</h1><p class="alt-yazi">Rakip marketin satışlarını buradan inceleyin. Seçili dönem: <b>${ayMetni()}</b></p></div>
-   ${MOD==="artifact"?"":`<button class="dugme ikincil" onclick="window.print()">${ikon("yazdir")} Yazdır</button>`}</div>
-   ${filtreCubugu(false)}
+   ${indirDugmeleri()}</div>
+   ${rehber("anasayfa")}${filtreCubugu(false)}
    <div class="izgara g4">
     ${kpi("Toplam ciro",TL(top.c),"Satışların toplam tutarı")}
     ${kpi("Brüt kâr",TL(top.k),"Ciro − alış maliyeti")}
@@ -372,7 +408,8 @@ function sAna(){
    </div>
    <div class="kart" style="margin-top:18px"><h2>Hızlı erişim</h2><div class="hizli">
      <button onclick="git('urunler')">${ikon("urunler")} Ürün ara</button><button onclick="git('takvim')">${ikon("takvim")} Kampanya takvimi</button>
-     <button onclick="git('fiyat')">${ikon("fiyat")} Fiyat önerileri</button><button onclick="git('siparis')">${ikon("siparis")} Sipariş planı</button></div></div>`;
+     <button onclick="git('fiyat')">${ikon("fiyat")} Fiyat önerileri</button><button onclick="git('siparis')">${ikon("siparis")} Sipariş planı</button><button onclick="git('sepet')">${ikon("sepet")} Sipariş listesi</button></div>
+     <div class="bilgi" style="margin-top:14px"><b>Sorunuz mu var?</b> Sağ alttaki <b>Asistan</b>'a yazın. Örnek: ${["Chivas 12 ne kadar satıldı?","En yakın kampanya ne?","Hellim aralıkta kaça satılmalı?"].map(q=>`<button class="cip" style="margin:4px 4px 0 0" onclick="asistanSor('${q}')">${q}</button>`).join("")}</div></div>`;
   filtreBagla();
 }
 const kpi=(et,d,n)=>`<div class="kart kpi"><div class="et">${et}</div><div class="deger">${d}</div><div class="not">${n}</div></div>`;
@@ -380,10 +417,8 @@ const kpi=(et,d,n)=>`<div class="kart kpi"><div class="et">${et}</div><div class
 /* --- Ürünler --- */
 function sUrunler(){
   I().innerHTML=`<div class="baslik"><div><h1>Ürün Ara ve Satışlar</h1><p class="alt-yazi">Arama kutusuna yazın, ay/bölüm/marka seçin. Bir ürüne tıklayınca ay ay detayı açılır.</p></div>
-   <button class="dugme ikincil" id="csvU">${ikon("indir")} ${MOD==="artifact"?"Excel için kopyala":"Excel'e aktar"}</button></div>${filtreCubugu(true)}<div id="sonucOzet" class="kart" style="margin-bottom:14px"></div><div id="tablo"></div>`;
+   ${indirDugmeleri()}</div>${rehber("urunler")}${filtreCubugu(true)}<div id="sonucOzet" class="kart" style="margin-bottom:14px"></div><div id="tablo"></div>`;
   filtreBagla(); urunTablosuGuncelle();
-  document.getElementById("csvU").onclick=()=>{ const L=aramaSonucu().liste; csvIndir("saymar_urunler.csv",["Ürün","Marka","Bölüm","Grup","Hacim","Adet","Ciro TL","Kâr TL","Kâr oranı %","Sınıf"],
-    L.map(u=>[u.ad,u.marka,u.ana,u.alt,u.hacim,Math.round(u._adet*100)/100,Math.round(u._ciro),Math.round(u._kar),isNaN(u._oran)?"":Math.round(u._oran*1000)/10,ABC_AD[u.abc]])); };
 }
 function aramaSonucu(){ const r=ara(D.sorgu,filtreli()); if(!D.sorgu){ const {k,y}=D.siralama; r.liste=[...r.liste].sort((a,b)=>y*((a[k]>b[k])-(a[k]<b[k]))); } else if(D.siralama.k!=="_ciro"||D.siralama.y!==-1){ const {k,y}=D.siralama; r.liste=[...r.liste].sort((a,b)=>y*((a[k]>b[k])-(a[k]<b[k]))); } return r; }
 function urunTablosuGuncelle(){
@@ -397,7 +432,7 @@ function urunTablosuGuncelle(){
   document.getElementById("tablo").innerHTML = liste.length? `<div class="tablo-kutu"><table><thead><tr>${kol.map(([b,k,s])=>`<th class="${s?"sayi":""}" data-sirala="${k||""}">${b}${k&&D.siralama.k===k?`<span class="ok">${D.siralama.y<0?"▼":"▲"}</span>`:""}</th>`).join("")}</tr></thead><tbody>
     ${g.map((u,i)=>`<tr class="tik" data-id="${esc(u.id)}"><td class="kucuk">${i+1}</td><td><div class="urun-ad">${esc(baslikHarf(u.ad))}</div><div class="kucuk">${esc(u.hacim)}${u.olu?' · <span class="rozet2 r-kir">Az satıyor – almayın</span>':""}</div></td><td>${esc(u.marka)}</td><td class="kucuk">${esc(u.alt)}</td><td class="sayi">${SAY(u._adet)}</td><td class="sayi"><b>${TL(u._ciro)}</b></td><td class="sayi">${TL(u._kar)}</td><td class="sayi">${YUZ(u._oran)}</td><td>${abcRozet(u.abc)}</td></tr>`).join("")}
     </tbody></table></div>${liste.length>D.goster?`<div class="daha"><button class="dugme" id="daha">Daha fazla göster (${nf0.format(liste.length-D.goster)} ürün daha)</button></div>`:""}` : `<div class="kart bos-durum">Bu seçimde ürün yok.</div>`;
-  document.querySelectorAll("#tablo tr.tik").forEach(t=>t.onclick=()=>urunAc(t.dataset.id));
+  document.querySelectorAll("#tablo tr.tik").forEach(t=>t.onclick=e=>{ if(e.target.closest("[data-sepet],button,input,a")) return; urunAc(t.dataset.id); });
   document.querySelectorAll("#tablo th[data-sirala]").forEach(t=>t.onclick=()=>{ const k=t.dataset.sirala; if(!k) return; D.siralama = D.siralama.k===k? {k,y:-D.siralama.y} : {k,y:(k==="ad"||k==="marka"||k==="alt"||k==="abc")?1:-1}; urunTablosuGuncelle(); });
   const d=document.getElementById("daha"); if(d) d.onclick=()=>{ D.goster+=100; urunTablosuGuncelle(); };
 }
@@ -407,6 +442,7 @@ function urunAc(id){ const u=UID.get(id); if(!u) return; const f=V.fiyat[id]; co
   const satis=u.adet.map((a,m)=>a>0?u.ciro[m]/a:NaN), alis=u.adet.map((a,m)=>a>0&&u.mal[m]>0?u.mal[m]/a:NaN);
   const top={c:u.ciro.reduce((a,b)=>a+b,0),k:u.kar.reduce((a,b)=>a+b,0),a:u.adet.reduce((a,b)=>a+b,0)};
   pencereAc(`<h1 style="padding-right:50px">${esc(baslikHarf(u.ad))}</h1><p class="alt-yazi">${esc(u.marka)} · ${esc(u.ana)} › ${esc(u.alt)} ${u.hacim?"· "+esc(u.hacim):""} &nbsp; ${abcRozet(u.abc)}</p>
+   <div class="satir" style="gap:8px;margin-top:10px"><button class="dugme" data-sepet="${esc(u.id)}">${ikon("sepet")} ${SEPET.has(u.id)?"Listede (adedi Sipariş Listesi'nden değiştirin)":"Sipariş listesine ekle"}</button><button class="dugme ikincil" onclick="pencereKapat();asistanSor('${esc(baslikHarf(u.ad)).replace(/'/g,"")} ne kadar satıldı')">Asistana sor</button></div>
    ${u.olu?`<div class="uyari" style="margin-top:12px"><b>Dikkat:</b> Bu ürün az satıyor (${esc(u.olu)}). İlk alımda almayın ya da çok az alın.</div>`:""}
    <div class="izgara g4" style="margin-top:16px">${kpi("Toplam ciro",TL(top.c),"9 ay")}${kpi("Brüt kâr",TL(top.k),"Aylık maliyetle")}${kpi("Kâr oranı",YUZ(top.c?top.k/top.c:NaN),"")}${kpi("Satılan adet",SAY(top.a),"Günlük ort. "+SAY(top.a/GUN.reduce((a,b)=>a+b,0)))}</div>
    <div class="kart" style="margin-top:16px"><h2>Aylık satış adedi</h2><div class="grafik">${cubukGrafik(AY.map((a,i)=>a+(i===8?"*":"")),u.adet,{fmt:v=>SAY(v)+" adet",ek:u.ciro.map(c=>"Ciro: "+TL(c)),h:220})}</div></div>
@@ -431,7 +467,7 @@ function sMarkalar(){
     detay=`<div class="kart" style="margin-bottom:18px"><h2>${esc(D.marka)} — aylık ciro</h2><div class="grafik">${cubukGrafik(AY.map((a,i)=>a+(i===8?"*":"")),aylik,{vurgu:[...D.aylar]})}</div>
       <h2 style="margin-top:14px">${esc(D.marka)} ürünleri</h2>${urn.sort((a,b)=>b._ciro-a._ciro).slice(0,15).map(u=>`<div class="liste-satir" onclick="urunAc('${esc(u.id)}')"><span>${esc(baslikHarf(u.ad))} <span class="kucuk">· ${esc(u.alt)}</span></span><span><b>${TL(u._ciro)}</b> <span class="kucuk">${SAY(u._adet)} adet</span></span></div>`).join("")}</div>`; }
   I().innerHTML=`<div class="baslik"><div><h1>Markalar</h1><p class="alt-yazi">Hangi marka ne kadar satıyor? Bir markaya tıklayın, ay ay satışı ve ürünleri açılsın.</p></div>
-   <button class="dugme ikincil" id="csvM">${ikon("indir")} ${MOD==="artifact"?"Excel için kopyala":"Excel'e aktar"}</button></div>${filtreCubugu(false)}
+   ${indirDugmeleri()}</div>${rehber("markalar")}${filtreCubugu(false)}
    <div class="kart" style="margin-bottom:18px"><h2>Marka payları (ciro)</h2>${pasta(ilkNVeDiger(liste,6,x=>x.c,x=>x.ad),{orta:"Ciro"})}</div>${detay}
    <div class="tablo-kutu"><table><thead><tr><th>Sıra</th><th>Marka</th><th>Ana grup</th><th class="sayi">Ürün sayısı</th><th class="sayi">Adet</th><th class="sayi">Ciro</th><th class="sayi">Pay</th><th class="sayi">Kâr</th><th class="sayi">Kâr oranı</th></tr></thead><tbody>
    ${liste.slice(0,D.goster).map((m,i)=>`<tr class="tik" data-marka="${esc(m.ad)}"><td class="kucuk">${i+1}</td><td class="urun-ad">${esc(m.ad)}</td><td class="kucuk">${esc([...m.alt.entries()].sort((a,b)=>b[1]-a[1])[0][0])}</td><td class="sayi">${m.n}</td><td class="sayi">${SAY(m.a)}</td><td class="sayi"><b>${TL(m.c)}</b></td><td class="sayi">${YUZ(m.c/top)}</td><td class="sayi">${TL(m.k)}</td><td class="sayi">${YUZ(m.c?m.k/m.c:NaN)}</td></tr>`).join("")}
@@ -439,7 +475,6 @@ function sMarkalar(){
   filtreBagla();
   document.querySelectorAll("tr[data-marka]").forEach(t=>t.onclick=()=>{ D.marka=t.dataset.marka; ciz(); window.scrollTo({top:0,behavior:"smooth"}); });
   const d=document.getElementById("dahaM"); if(d) d.onclick=()=>{ D.goster+=100; ciz(); };
-  document.getElementById("csvM").onclick=()=>csvIndir("saymar_markalar.csv",["Marka","Ürün sayısı","Adet","Ciro TL","Kâr TL","Kâr oranı %"],liste.map(m=>[m.ad,m.n,Math.round(m.a),Math.round(m.c),Math.round(m.k),m.c?Math.round(m.k/m.c*1000)/10:""]));
 }
 
 /* --- En çok / en az --- */
@@ -449,8 +484,8 @@ function sEnler(){
   const dilim=[["İlk 10 ürün",0,10],["11 – 100. ürünler",10,100],["101 – 500. ürünler",100,500],["Geri kalan ürünler",500,1e9]].map(([ad,a,b],i)=>({ad:`${ad}`,deger:s.slice(a,b).reduce((x,u)=>x+Math.max(u[k],0),0),renk:[RENK[0],RENK[2],RENK[1],DIGER][i]}));
   const enAz=[...L].filter(u=>u.abc!=="A"&&u._ciro>0).sort((a,b)=>a[k]-b[k]).slice(0,20);
   const grp=new Map(); L.forEach(u=>grp.set(u.alt,(grp.get(u.alt)||0)+Math.max(u[k],0)));
-  I().innerHTML=`<div class="baslik"><div><h1>En Çok ve En Az Satanlar</h1><p class="alt-yazi">Neyi ölçelim? <span class="sekme" style="display:inline-flex;margin-left:8px">${Object.entries(OL).map(([kk,[ad]])=>`<button class="cip ${kk===k?"secili":""}" data-olcu="${kk}">${ad}</button>`).join("")}</span></p></div></div>
-   ${filtreCubugu(false)}
+  I().innerHTML=`<div class="baslik"><div><h1>En Çok ve En Az Satanlar</h1><p class="alt-yazi">Neyi ölçelim? <span class="sekme" style="display:inline-flex;margin-left:8px">${Object.entries(OL).map(([kk,[ad]])=>`<button class="cip ${kk===k?"secili":""}" data-olcu="${kk}">${ad}</button>`).join("")}</span></p></div>${indirDugmeleri()}</div>
+   ${rehber("enler")}${filtreCubugu(false)}
    <div class="izgara g2">
      <div class="kart"><h2>En çok satan 6 ürün (${olcuAd.toLowerCase()})</h2>${pasta(ilkNVeDiger(s,6,u=>Math.max(u[k],0),u=>baslikHarf(u.ad)),{fmt,orta:olcuAd})}</div>
      <div class="kart"><h2>Satış birkaç üründe mi toplanıyor?</h2>${pasta(dilim,{fmt,orta:olcuAd})}<p class="kucuk">${nf0.format(L.length)} ürünün ilk 100'ü, toplamın <b>${YUZ(dilim[0].deger/top+dilim[1].deger/top)}</b>'ini yapıyor.</p></div>
@@ -481,7 +516,8 @@ function sTakvim(){
      ${V.kampanya.map((k,i)=>{ const b=tarih(k.bas), e=tarih(k.bit); return `<div class="ad" data-k="${i}" title="${esc(k.ad)}"><b>${esc(k.ad)}</b></div>`+TA.map(x=>{ const a0=new Date(x.yil,x.ay,1), a1=new Date(x.yil,x.ay+1,0); if(e<a0||b>a1) return `<div class="hucre"></div>`;
        const gs=a1.getDate(); const s=b<a0?0:(b.getDate()-1)/gs, f=e>a1?1:e.getDate()/gs; return `<div class="hucre"><span class="bar" data-k="${i}" style="left:${s*100}%;width:${Math.max((f-s)*100,6)}%;background:${KRENK(k)}" data-ip="<b>${esc(k.ad)}</b><br>${tarihAraligi(k)}"></span></div>`; }).join(""); }).join("")}</div></div>`;
   I().innerHTML=`<div class="baslik"><div><h1>Kampanya Takvimi</h1><p class="alt-yazi">SAYMAR'ın ilk yılı: Aralık 2026 – Kasım 2027. Bir kampanyaya tıklayınca ayrıntısı açılır.</p></div>
-    <div class="sekme"><button class="cip ${D.takvimMod==="ay"?"secili":""}" data-mod="ay">Aylık takvim</button><button class="cip ${D.takvimMod==="yil"?"secili":""}" data-mod="yil">Tüm yıl</button></div></div>
+    <div class="satir" style="gap:8px"><div class="sekme"><button class="cip ${D.takvimMod==="ay"?"secili":""}" data-mod="ay">Aylık takvim</button><button class="cip ${D.takvimMod==="yil"?"secili":""}" data-mod="yil">Tüm yıl</button></div>${indirDugmeleri()}</div></div>
+   ${rehber("takvim")}
    <div class="uyari" style="margin-bottom:14px"><b>Önemli:</b> Sigara, Terea, puro ve tüm tütün ürünlerinde indirim, hediye ve kampanya yapılmaz (KKTC 44/2008 sayılı yasa). Dini bayram ve Paskalya tarihleri 2027 için yaklaşıktır; kesin tarihi kontrol edin.</div>
    ${D.takvimMod==="yil"? yil : `
    <div class="kart"><div class="satir" style="justify-content:space-between;margin-bottom:12px">
@@ -513,69 +549,71 @@ function rolAciklama(r){ return {Trafik:"Bu ürün müşteri çeker (çok satıl
 function sFiyat(){
   const havuz=filtreli().filter(u=>V.fiyat[u.id]); const {liste,oneri}=ara(D.sorgu,havuz); if(!D.sorgu) liste.sort((a,b)=>b.ciro.reduce((x,y)=>x+y,0)-a.ciro.reduce((x,y)=>x+y,0));
   const m=D.fiyatAy; const g=liste.slice(0,D.goster);
-  I().innerHTML=`<div class="baslik"><div><h1>Fiyat Önerileri</h1><p class="alt-yazi">Her ürün için ay ay önerilen raf fiyatı (Aralık 2026 – Kasım 2027).</p></div><button class="dugme ikincil" id="csvF">${ikon("indir")} ${MOD==="artifact"?"Tüm ayları Excel için kopyala":"Tüm ayları Excel'e aktar"}</button></div>
+  I().innerHTML=`<div class="baslik"><div><h1>Fiyat Önerileri</h1><p class="alt-yazi">Her ürün için ay ay önerilen raf fiyatı (Aralık 2026 – Kasım 2027).</p></div>${indirDugmeleri()}</div>${rehber("fiyat")}
    <div class="bilgi" style="margin-bottom:14px"><b>Fiyat nasıl hesaplandı?</b> Rakibin bu ürünü en son sattığı fiyat alındı. Rakip 2026'da fiyatlarını her ay ortalama %${nf1.format(Object.values(V.enflasyon).reduce((a,b)=>a+b,0)/Object.keys(V.enflasyon).length)} artırdı; bu artış ileriki aylara eklendi.
    Sonra ürünün rolüne göre ayar yapıldı: <b>Müşteri çeken</b> ürünler %3 ucuz, <b>Kârlı/turist</b> ürünler yoğun sezonda %5 pahalı. Fiyat hiçbir zaman alış fiyatının %12 üstünün altına inmez (müşteri çeken ürünlerde %3). <b>Tütün ürünlerinde</b> fiyatı dağıtıcı belirlediği için rakibin güncel fiyatı aynen önerildi. Fiyatlar rakibin kullandığı biçime yuvarlandı (ör. 149,99).</div>
    ${filtreCubugu(true).replace(/<div class="satir"><span class="etiket">Aylar<\/span>[\s\S]*?<\/div>\s*<div class="satir"><span class="etiket">Bölüm/,'<div class="satir"><span class="etiket">Bölüm')}
    <div class="kart" style="margin-bottom:14px"><div class="satir"><span class="etiket">Hangi ay?</span>${V.plan.map((p,i)=>`<button class="cip ${i===m?"secili":""}" data-fay="${i}">${esc(p)}</button>`).join("")}</div></div>
-   <div class="tablo-kutu"><table><thead><tr><th>Ürün</th><th>Rol</th><th class="sayi">Rakibin son fiyatı</th><th class="sayi">Alış (son)</th><th class="sayi">Önerilen fiyat<br><span class="kucuk">${esc(V.plan[m])}</span></th><th class="sayi">Tahmini kâr oranı</th><th class="sayi">Rakip aynı ay 2026</th></tr></thead><tbody>
-   ${g.map(u=>{ const f=V.fiyat[u.id]; const ay=TA[m].ay; return `<tr class="tik" data-id="${esc(u.id)}"><td><div class="urun-ad">${esc(baslikHarf(u.ad))}</div><div class="kucuk">${esc(u.alt)}</div></td><td><span class="rozet2 ${ROL_RZ[f.rol]}" title="${esc(rolAciklama(f.rol))}">${ROL_AD[f.rol]}</span></td><td class="sayi">${TL2(f.son_s)}</td><td class="sayi kucuk">${TL2(f.son_a)}</td><td class="sayi"><b style="font-size:16.5px;color:var(--y800)">${TL2(f.f[m])}</b></td><td class="sayi">${YUZ(f.mj[m])}</td><td class="sayi kucuk">${ay<=8&&f.rk[ay]!=null?TL2(f.rk[ay]):"veri yok"}</td></tr>`; }).join("")}
+   <div class="tablo-kutu"><table><thead><tr><th></th><th>Ürün</th><th>Rol</th><th class="sayi">Rakibin son fiyatı</th><th class="sayi">Alış (son)</th><th class="sayi">Önerilen fiyat<br><span class="kucuk">${esc(V.plan[m])}</span></th><th class="sayi">Tahmini kâr oranı</th><th class="sayi">Rakip aynı ay 2026</th></tr></thead><tbody>
+   ${g.map(u=>{ const f=V.fiyat[u.id]; const ay=TA[m].ay; return `<tr class="tik" data-id="${esc(u.id)}"><td style="width:44px"><button class="arti" data-sepet="${esc(u.id)}" title="Sipariş listesine ekle" aria-label="Sipariş listesine ekle">${ikon("arti")}</button></td><td><div class="urun-ad">${esc(baslikHarf(u.ad))}</div><div class="kucuk">${esc(u.alt)}</div></td><td><span class="rozet2 ${ROL_RZ[f.rol]}" title="${esc(rolAciklama(f.rol))}">${ROL_AD[f.rol]}</span></td><td class="sayi">${TL2(f.son_s)}</td><td class="sayi kucuk">${TL2(f.son_a)}</td><td class="sayi"><b style="font-size:16.5px;color:var(--y800)">${TL2(f.f[m])}</b></td><td class="sayi">${YUZ(f.mj[m])}</td><td class="sayi kucuk">${ay<=8&&f.rk[ay]!=null?TL2(f.rk[ay]):"veri yok"}</td></tr>`; }).join("")}
    </tbody></table></div>${liste.length>D.goster?`<div class="daha"><button class="dugme" id="dahaF">Daha fazla göster (${nf0.format(liste.length-D.goster)})</button></div>`:""}`;
   filtreBagla(); const a=document.getElementById("ara"); if(a){ a.oninput=null; let z; a.addEventListener("input",()=>{ clearTimeout(z); z=setTimeout(()=>{ D.sorgu=a.value; D.goster=50; sFiyat(); const b=document.getElementById("ara"); b.focus(); b.setSelectionRange(b.value.length,b.value.length); },250); }); }
   const on=document.getElementById("oneri"); if(on&&oneri.length){ on.innerHTML=`Bunu mu demek istediniz? ${oneri.map(o=>`<button data-oneri="${esc(o)}">${esc(o)}</button>`).join("")}`; on.querySelectorAll("button").forEach(b=>b.onclick=()=>{ D.sorgu=b.dataset.oneri; sFiyat(); }); }
   document.querySelectorAll("[data-fay]").forEach(b=>b.onclick=()=>{ D.fiyatAy=+b.dataset.fay; sFiyat(); });
-  document.querySelectorAll("tr.tik").forEach(t=>t.onclick=()=>urunAc(t.dataset.id));
+  document.querySelectorAll("tr.tik").forEach(t=>t.onclick=e=>{ if(e.target.closest("[data-sepet],button,input,a")) return; urunAc(t.dataset.id); });
   const d=document.getElementById("dahaF"); if(d) d.onclick=()=>{ D.goster+=100; sFiyat(); };
-  document.getElementById("csvF").onclick=()=>csvIndir("saymar_fiyat_onerileri.csv",["Ürün","Marka","Grup","Rol","Rakip son fiyat","Son alış",...V.plan],liste.map(u=>{ const f=V.fiyat[u.id]; return [u.ad,u.marka,u.alt,ROL_AD[f.rol],f.son_s,f.son_a,...f.f]; }));
 }
 
 /* --- Sipariş planı --- */
 function siparisSatirTablosu(plan, adSutun){
   return `<div class="tablo-kutu"><table><thead><tr>${adSutun?'<th class="yapis">Ürün</th>':""}${V.plan.map(p=>`<th class="sayi" style="text-align:center">${esc(p.split(" ")[0].slice(0,3))}<br><span class="kucuk">${p.split(" ")[1]}</span></th>`).join("")}</tr></thead><tbody>
-   ${plan.map(p=>{ const u=UID.get(p.id); return `<tr ${adSutun?`class="tik" data-id="${esc(p.id)}"`:""}>${adSutun?`<td class="yapis"><div class="urun-ad">${esc(baslikHarf(u.ad))}</div><div class="kucuk">${esc(u.alt)}</div></td>`:""}${p.q.map((q,i)=>{ const e=p.act[i]; const c=e.startsWith("ARTIR")?"artir":e.startsWith("AZALT")?"azalt":""; return `<td class="ay-hucre ${c} ${p.src[i]==="tahmin"?"tahmin":""}" data-ip="<b>${esc(V.plan[i])}</b><br>Önerilen sipariş: ${nf0.format(q)} adet<br>${esc(e)}${p.src[i]==="tahmin"?"<br>(Bu ay veride yok – tahmin)":""}"><div class="m">${nf0.format(q)}</div><div class="e">${e.startsWith("ARTIR")?"▲ "+e.slice(6):e.startsWith("AZALT")?"▼ "+e.slice(6):"&nbsp;"}</div></td>`; }).join("")}</tr>`; }).join("")}</tbody></table></div>`;
+   ${plan.map(p=>{ const u=UID.get(p.id); return `<tr ${adSutun?`class="tik" data-id="${esc(p.id)}"`:""}>${adSutun?`<td class="yapis"><div class="satir" style="gap:8px;flex-wrap:nowrap"><button class="arti" data-sepet="${esc(p.id)}" title="Sipariş listesine ekle" aria-label="Sipariş listesine ekle">${ikon("arti")}</button><div><div class="urun-ad">${esc(baslikHarf(u.ad))}</div><div class="kucuk">${esc(u.alt)}</div></div></div></td>`:""}${p.q.map((q,i)=>{ const e=p.act[i]; const c=e.startsWith("ARTIR")?"artir":e.startsWith("AZALT")?"azalt":""; return `<td class="ay-hucre ${c} ${p.src[i]==="tahmin"?"tahmin":""}" data-ip="<b>${esc(V.plan[i])}</b><br>Önerilen sipariş: ${nf0.format(q)} adet<br>${esc(e)}${p.src[i]==="tahmin"?"<br>(Bu ay veride yok – tahmin)":""}"><div class="m">${nf0.format(q)}</div><div class="e">${e.startsWith("ARTIR")?"▲ "+e.slice(6):e.startsWith("AZALT")?"▼ "+e.slice(6):"&nbsp;"}</div></td>`; }).join("")}</tr>`; }).join("")}</tbody></table></div>`;
 }
-function sSiparis(){
+function siparisFiltreli(){
   let plan=V.siparis.filter(p=>{ const u=UID.get(p.id); return (!D.ana||u.ana===D.ana)&&(!D.alt||u.alt===D.alt)&&(!D.marka||u.marka===D.marka); });
   if(D.sorgu){ const izin=new Set(ara(D.sorgu,plan.map(p=>UID.get(p.id))).liste.map(u=>u.id)); plan=plan.filter(p=>izin.has(p.id)); }
+  return plan; }
+function sSiparis(){
+  const plan=siparisFiltreli();
   I().innerHTML=`<div class="baslik"><div><h1>Sipariş Planı — 100 ürün</h1><p class="alt-yazi">En çok kâr bırakan, her ay satılan 100 ürün için ay ay sipariş miktarı. Yeşil ▲ = siparişi artır, kırmızı ▼ = azalt.</p></div>
-    <button class="dugme ikincil" id="csvS">${ikon("indir")} ${MOD==="artifact"?"Excel için kopyala":"Excel'e aktar"}</button></div>
+    ${indirDugmeleri()}</div>${rehber("siparis")}
    <div class="bilgi" style="margin-bottom:14px"><b>Nasıl okunur?</b> Her kutudaki sayı o ay sipariş etmeniz önerilen adettir. İlk iki ay rakibin satışının %65'i, sonraki iki ay %80'i, sonra tamamı alındı (yeni mağaza yavaş başlar).
      İtalik sayılar Ekim–Aralık gibi veride olmayan aylar için tahmindir. <b>Artışa bir ay önceden, ayın ikinci yarısında başlayın</b>; böylece yoğunluk geldiğinde raf dolu olur. Gerçek satışınız belli oldukça bu rakamları güncelleyin. <br><b>Not:</b> 2026'da Ramazan Mart'taydı, 2027'de yaklaşık 8 Şubat – 8 Mart. Bu yüzden Mart düşüşünün bir kısmı Şubat'a kayabilir; alkol ve tütün siparişini Şubat'ta da temkinli verin.</div>
    ${filtreCubugu(true).replace(/<div class="satir"><span class="etiket">Aylar<\/span>[\s\S]*?<\/div>\s*<div class="satir"><span class="etiket">Bölüm/,'<div class="satir"><span class="etiket">Bölüm')}
    ${siparisSatirTablosu(plan,true)}
    <h2 style="margin-top:22px">Ürün ürün ne yapmalı?</h2><div class="izgara g2">${plan.map(p=>{ const u=UID.get(p.id); return `<div class="kart" style="cursor:pointer" onclick="urunAc('${esc(p.id)}')"><b>${esc(baslikHarf(u.ad))}</b><div class="kucuk">${esc(u.alt)} · 9 ayda ${TL(p.kar)} kâr</div><p style="margin:8px 0 0">${esc(p.txt)}</p></div>`; }).join("")}</div>`;
   filtreBagla(); const a=document.getElementById("ara"); if(a){ a.oninput=null; let z; a.addEventListener("input",()=>{ clearTimeout(z); z=setTimeout(()=>{ D.sorgu=a.value; sSiparis(); const b=document.getElementById("ara"); b.focus(); b.setSelectionRange(b.value.length,b.value.length); },250); }); }
-  document.querySelectorAll("tr.tik").forEach(t=>t.onclick=()=>urunAc(t.dataset.id));
-  document.getElementById("csvS").onclick=()=>csvIndir("saymar_siparis_plani.csv",["Ürün","Grup",...V.plan.map(p=>p+" adet"),...V.plan.map(p=>p+" öneri"),"Ne yapmalı"],plan.map(p=>{ const u=UID.get(p.id); return [u.ad,u.alt,...p.q,...p.act,p.txt]; }));
+  document.querySelectorAll("tr.tik").forEach(t=>t.onclick=e=>{ if(e.target.closest("[data-sepet],button,input,a")) return; urunAc(t.dataset.id); });
 }
 
 /* --- Almayın --- */
 function sAlmayin(){
   let L=filtreli().filter(u=>u.olu); if(D.sorgu) L=ara(D.sorgu,L).liste; else L.sort((a,b)=>a.ana.localeCompare(b.ana,"tr")||b.ciro.reduce((x,y)=>x+y,0)-a.ciro.reduce((x,y)=>x+y,0));
   const g=L.slice(0,D.goster);
-  I().innerHTML=`<div class="baslik"><div><h1>Almayın Listesi</h1><p class="alt-yazi">Rakipte çok az satan ürünler. İlk alımda bunları almayın ya da çok az alın.</p></div><button class="dugme ikincil" id="csvA">${ikon("indir")} ${MOD==="artifact"?"Excel için kopyala":"Excel'e aktar"}</button></div>
+  I().innerHTML=`<div class="baslik"><div><h1>Almayın Listesi</h1><p class="alt-yazi">Rakipte çok az satan ürünler. İlk alımda bunları almayın ya da çok az alın.</p></div>${indirDugmeleri()}</div>${rehber("almayin")}
    <div class="bilgi" style="margin-bottom:14px">Ölçüt: 8,5 ayda <b>10 adetten az</b> satmış ya da <b>Temmuz–Eylül arasında hiç satmamış</b> ürünler (${nf0.format(U.filter(u=>u.olu).length)} ürün). Kışın satıp yazın satmayan bazı ürünler de burada olabilir; ürüne tıklayıp aylarına bakın.</div>
    ${filtreCubugu(true).replace(/<div class="satir"><span class="etiket">Aylar<\/span>[\s\S]*?<\/div>\s*<div class="satir"><span class="etiket">Bölüm/,'<div class="satir"><span class="etiket">Bölüm')}
    <div class="tablo-kutu"><table><thead><tr><th>Ürün</th><th>Grup</th><th class="sayi">Toplam adet</th><th class="sayi">Ciro</th><th>Neden</th></tr></thead><tbody>
    ${g.map(u=>`<tr class="tik" data-id="${esc(u.id)}"><td class="urun-ad">${esc(baslikHarf(u.ad))}</td><td class="kucuk">${esc(u.alt)}</td><td class="sayi">${SAY(u.adet.reduce((a,b)=>a+b,0))}</td><td class="sayi">${TL(u.ciro.reduce((a,b)=>a+b,0))}</td><td class="kucuk">${esc(u.olu)}</td></tr>`).join("")}
    </tbody></table></div>${L.length>D.goster?`<div class="daha"><button class="dugme" id="dahaA">Daha fazla göster (${nf0.format(L.length-D.goster)})</button></div>`:""}`;
   filtreBagla(); const a=document.getElementById("ara"); if(a){ a.oninput=null; let z; a.addEventListener("input",()=>{ clearTimeout(z); z=setTimeout(()=>{ D.sorgu=a.value; D.goster=50; sAlmayin(); const b=document.getElementById("ara"); b.focus(); b.setSelectionRange(b.value.length,b.value.length); },250); }); }
-  document.querySelectorAll("tr.tik").forEach(t=>t.onclick=()=>urunAc(t.dataset.id));
+  document.querySelectorAll("tr.tik").forEach(t=>t.onclick=e=>{ if(e.target.closest("[data-sepet],button,input,a")) return; urunAc(t.dataset.id); });
   const d=document.getElementById("dahaA"); if(d) d.onclick=()=>{ D.goster+=100; sAlmayin(); };
-  document.getElementById("csvA").onclick=()=>csvIndir("saymar_almayin.csv",["Ürün","Grup","Toplam adet","Ciro TL","Neden"],L.map(u=>[u.ad,u.alt,u.adet.reduce((a,b)=>a+b,0),Math.round(u.ciro.reduce((a,b)=>a+b,0)),u.olu]));
 }
 
 /* --- Yardım --- */
 function sYardim(){
   const adim=(n,b,t)=>`<div class="adim"><div class="n">${n}</div><div><b style="font-size:18px">${b}</b><p style="margin:4px 0 0">${t}</p></div></div>`;
-  I().innerHTML=`<div class="baslik"><div><h1>Nasıl Kullanılır?</h1><p class="alt-yazi">Bu program internetsiz çalışır. Dosyaya çift tıklamanız yeterli.</p></div></div>
+  I().innerHTML=`<div class="baslik"><div><h1>Nasıl Kullanılır?</h1><p class="alt-yazi">Bilgisayarda internetsiz çalışır (dosyaya çift tıklayın); telefonda claude.ai linkinden açılır.</p></div></div>
    <div class="kart">
     ${adim(1,"Soldaki menüden bir sayfa seçin","Her sayfa tek bir işe yarar: ürün aramak, markaları görmek, kampanya takvimi, fiyatlar, sipariş planı.")}
     ${adim(2,"Ay seçin","Yukarıdaki ay düğmelerine basın. Birden fazla ay seçebilirsiniz. Hepsine dönmek için <b>Tüm aylar</b>'a basın.")}
     ${adim(3,"Bölüm, grup veya marka seçin","Örneğin Bölüm: ALKOL, Grup: Viski. Marka kutusuna yazmaya başlayınca liste çıkar.")}
     ${adim(4,"Arama kutusuna yazın","Ürün adının bir kısmını yazmanız yeterli: <b>jack</b>, <b>hellim</b>, <b>viski 70</b>. Yanlış yazsanız da (ör. <b>chivaz</b>) program size doğru kelimeyi önerir.")}
     ${adim(5,"Ürüne tıklayın","Ay ay satış, alış ve satış fiyatı, önerilen fiyat ve sipariş planı tek pencerede açılır. Kapatmak için × düğmesine basın.")}
-    ${adim(6,"Excel'e aktarın","Tablolu sayfalardaki <b>Excel'e aktar</b> düğmesi listeyi indirir; Excel ile açabilirsiniz.")}
+    ${adim(6,"Excel veya PDF indirin","Her sayfanın sağ üstündeki <b>Excel indir</b> ve <b>PDF indir</b> düğmeleri o sayfadaki tabloyu (seçtiğiniz filtrelerle) indirir.")}
+    ${adim(7,"Sipariş listesi hazırlayın","Ürünü açıp <b>Sipariş listesine ekle</b>'ye ya da tablolardaki <b>+</b> düğmesine basın. <b>Sipariş Listesi</b> sayfasında adetleri düzenleyip Excel/PDF olarak tedarikçiye gönderin.")}
+    ${adim(8,"Asistana sorun","Sağ alttaki <b>Asistan</b> düğmesine basın ve sorunuzu yazın: “Chivas 12 ne kadar satıldı?”, “En yakın kampanya ne?”, “Corona kaç tane alalım?”. Cevaplar programdaki veriden hesaplanır.")}
    </div>
    <div class="kart" style="margin-top:18px"><h2>Kelimeler ne anlama geliyor?</h2><div class="alan">
      <b>Ciro</b><span>Satışların toplam tutarı (TL, KDV dahil).</span><b>Brüt kâr</b><span>Ciro eksi alış maliyeti. Her ayın kendi alış fiyatıyla hesaplandı.</span>
@@ -587,9 +625,10 @@ function sYardim(){
    <div class="uyari" style="margin-top:18px">Bu rakamlar <b>rakibin</b> satışlarıdır. SAYMAR'ın kendi satışları farklı olacaktır; ilk aylarda daha az sipariş verip gerçek satışa göre artırın.</div>`;
 }
 
+/*__EK__*/
 /* ---------- Başlat ---------- */
-Object.assign(window,{urunAc,git,kampanyaAc,pencereKapat});
-hesapla(); menuCiz(); ciz();
+Object.assign(window,{urunAc,git,kampanyaAc,pencereKapat,asistanCevap});
+hesapla(); menuCiz(); ciz(); asistanKur();
 }
 (function(){ const el=document.getElementById("veri"); const ham=el? el.textContent.trim() : "";
   if(ham && ham!=="null"){ basla(JSON.parse(ham)); return; }

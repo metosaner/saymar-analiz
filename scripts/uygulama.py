@@ -138,7 +138,7 @@ def fiyat_onerileri(R, se12, enf, enf_genel, aktif):
 def siparis_plani(R, se12, n=100):
     M = R["urun"]; A = R["ay_urun"]
     olu = set(R["olu_stok"]["urun_id"])
-    aday = M[(~M["urun_id"].isin(olu)) & (M["satildigi_ay"] >= 7) & (M["abc_ciro"].isin(["A", "B"])) & (M["kar"] > 0)]
+    aday = M[(~M["urun_id"].isin(olu)) & (M["satildigi_ay"] >= 7) & (M["abc_ciro"].isin(["A", "B"])) & (M["kar"] > 0) & (M["alt_grup"] != "Poşet / Hizmet")]
     aday = aday.sort_values("kar", ascending=False)
     secim, grup_say, tutun = [], {}, 0
     for _, u in aday.iterrows():
@@ -297,16 +297,51 @@ def main():
         "sezon": {f"{a}|{b}": [r2(x, 2) for x in v] for (a, b), v in se12.items()},
     }
     veri["kampanya"], veri["gunler"] = kampanyalar(R)
-    sablon = (Path(__file__).parent / "uygulama_sablon.html").read_text(encoding="utf-8")
+    burasi = Path(__file__).parent
+    sablon = (burasi / "uygulama_sablon.html").read_text(encoding="utf-8")
+    ek = (burasi / "uygulama_ek.js").read_text(encoding="utf-8") + "\n" + (burasi / "uygulama_asistan.js").read_text(encoding="utf-8")
+    sablon = sablon.replace("/*__EK__*/", ek)
+    vd = burasi / "vendor"
+    def ascii_js(t):
+        # ASCII dışı karakterleri \\uXXXX kaçışına çevir (string/regex içinde aynı anlama gelir)
+        out = []
+        for ch in t:
+            o = ord(ch)
+            if o < 128:
+                out.append(ch)
+            elif o <= 0xFFFF:
+                out.append("\\u%04x" % o)
+            else:
+                o -= 0x10000
+                out.append("\\u%04x\\u%04x" % (0xD800 + (o >> 10), 0xDC00 + (o & 0x3FF)))
+        return "".join(out)
+
+    def gom(ad):
+        return "<script>" + ascii_js((vd / ad).read_text(encoding="utf-8")).replace("</script", "<\\/script") + "</script>"
+    import base64
+    f_r = base64.b64encode((vd / "Inter_400Regular.ttf").read_bytes()).decode()
+    f_b = base64.b64encode((vd / "Inter_700Bold.ttf").read_bytes()).decode()
+    font_kayit = ("<script>(function(){try{if(!window.FontFace||!FONT_R)return;"
+                  "[[FONT_R,'400'],[FONT_B,'700']].forEach(function(x){var f=new FontFace('Inter','url(data:font/ttf;base64,'+x[0]+')',{weight:x[1]});"
+                  "f.load().then(function(y){document.fonts.add(y);}).catch(function(){});});}catch(e){}})();</script>")
+    kutuphane_yerel = (gom("xlsx.full.min.js") + "\n" + gom("jspdf.umd.min.js") + "\n" + gom("jspdf.plugin.autotable.min.js") + "\n"
+                       + f'<script>const FONT_R="{f_r}",FONT_B="{f_b}";</script>' + font_kayit)
+    kutuphane_telefon = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+                         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">\n'
+                         + gom("xlsx.full.min.js") + "\n" + gom("jspdf.umd.min.js") + "\n" + gom("jspdf.plugin.autotable.min.js") + "\n"
+                         '<script>const FONT_R=null,FONT_B=null;</script>')
     js = json.dumps(veri, ensure_ascii=False, separators=(",", ":"))
     # 1) Yerel tek dosya: veri gömülü, çift tıklayınca açılır
-    html = sablon.replace("/*__VERI__*/null", js.replace("</", "<\\/"))
+    html = sablon.replace("<!--__KUTUPHANE__-->", kutuphane_yerel).replace("/*__VERI__*/null", js.replace("</", "<\\/"))
     yol = C.CIKTI / "SAYMAR_Uygulama.html"
     yol.write_text(html, encoding="utf-8")
     # 2) claude.ai sayfası (telefonda açmak için): veri ayrı veri.json, sayfa iskeletsiz
     ad = C.CIKTI / "telefon"; ad.mkdir(exist_ok=True)
     (ad / "veri.json").write_text(js, encoding="utf-8")
-    sayfa = sablon.replace("/*__VERI__*/null", "null").replace('"/*__MOD__*/yerel"', '"artifact"')
+    import shutil
+    shutil.copy(vd / "Inter_400Regular.ttf", ad / "inter-regular.ttf"); shutil.copy(vd / "Inter_700Bold.ttf", ad / "inter-bold.ttf")
+    sayfa = (sablon.replace("<!--__KUTUPHANE__-->", kutuphane_telefon).replace("/*__VERI__*/null", "null")
+             .replace('"/*__MOD__*/yerel"', '"artifact"'))
     bas = sayfa.index("<title>"); son = sayfa.index("</head>")
     ust = sayfa[bas:son].replace('<meta name="viewport" content="width=device-width, initial-scale=1">\n', "")
     govde = sayfa[sayfa.index("<body>") + 6: sayfa.rindex("</body>")]
