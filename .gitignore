@@ -1,0 +1,12 @@
+# Depo herkese açık (public): rakip satış verisi ve ondan üretilen raporlar git'e GİRMEZ.
+ham_veri/
+islenmis/
+eslestirme/
+cikti/
+KONTROL_RAPORU.md
+VARSAYIMLAR.md
+SAYMAR_rakip_analiz_promptu.md
+__pycache__/
+*.pyc
+.DS_Store
+~$*.xlsx
