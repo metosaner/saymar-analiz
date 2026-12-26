@@ -211,6 +211,26 @@ def main():
     oto_saf[["urun_id"] + duz_kol].to_csv(snap, index=False, encoding="utf-8-sig")
 
     oto = marka_kanonik(oto)
+    # Paneldeki "Kategori düzelt" ile indirilen dosya: her zaman en son ve en güçlü kural
+    duz_yol = C.ESLESTIRME / "kullanici_duzeltmeleri.csv"
+    duz_tur = {}
+    if duz_yol.exists():
+        d = pd.read_csv(duz_yol, dtype=str).fillna("")
+        d = d[d["urun_id"].isin(oto["urun_id"])].drop_duplicates("urun_id", keep="last")
+        gecerli = set(zip(oto["ana_bolum"], oto["alt_grup"]))
+        hatali = d[~d.apply(lambda r: (r["ana_bolum"], r["alt_grup"]) in gecerli, axis=1)]
+        if len(hatali):
+            print(f"UYARI: {len(hatali)} düzeltmede bölüm/grup adı tanınmadı, atlandı: {', '.join(hatali['urun_id'].head(5))}")
+        d = d.drop(hatali.index)
+        oto = oto.set_index("urun_id")
+        oto.loc[d["urun_id"], "ana_bolum"] = d["ana_bolum"].values
+        oto.loc[d["urun_id"], "alt_grup"] = d["alt_grup"].values
+        oto.loc[d["urun_id"], "guven"] = "yuksek"
+        oto.loc[d["urun_id"], "kaynak"] = "kullanici"
+        oto.loc[d["urun_id"], "eslesen_kural"] = "panel düzeltmesi"
+        oto = oto.reset_index()
+        duz_tur = {r["urun_id"]: r["tur"] for _, r in d.iterrows() if r.get("tur", "")}
+        print(f"Panel düzeltmesi uygulandı: {len(d)} ürün")
     # Hacim / paket / ambalaj / alkol kırılımları
     h = oto["urun_adi"].map(lambda x: hacim_cikar(anahtar(x)))
     oto["hacim_gramaj"] = [x[0] or "" for x in h]
@@ -219,6 +239,8 @@ def main():
     oto["paket"] = oto["urun_adi"].map(lambda x: paket_cikar(anahtar(x)))
     oto["ambalaj"] = [ambalaj(a, b) for a, b in zip(oto["urun_adi"], oto["alt_grup"])]
     oto["alt_alt_grup"] = [detay(anahtar(a), c, alt_alt_grup(a, b, c)) for a, b, c in zip(oto["urun_adi"], oto["ana_bolum"], oto["alt_grup"])]
+    if duz_tur:
+        oto["alt_alt_grup"] = [duz_tur.get(i, t) for i, t in zip(oto["urun_id"], oto["alt_alt_grup"])]
     oto["hacim_sinifi"] = [hacim_sinifi(v) if b == "ml" else "Belirsiz" for v, b in zip(oto["hacim_ml_g"], oto["hacim_birim"])]
 
     oto = oto.sort_values("toplam_ciro", ascending=False)

@@ -81,10 +81,12 @@ function disaVeri() {
   }
   if (s === "fiyat") {
     let L = filtreli().filter(u => V.fiyat[u.id]); if (D.sorgu) L = ara(D.sorgu, L).liste; else L.sort((a, b) => toplamA(b, "ciro") - toplamA(a, "ciro"));
-    return { baslik: "Fiyat Önerileri", aciklama: "Önerilen raf fiyatları (KDV dahil, TL). Tütün: rakibin güncel fiyatı.", tablolar: [
+    return { baslik: "Fiyat Önerileri", aciklama: "Önerilen raf fiyatları (KDV dahil, TL); ikinci sayfada KDV hariç. KDV oranları: " + (Object.keys(KDV_AYAR).length ? "kullanıcının girdiği + varsayılan" : "varsayılan, doğrulanmadı (temel gıda %5, diğer %16)") + ". Tütün: rakibin güncel fiyatı.", tablolar: [
       { ad: "Fiyat önerileri", kolonlar: [K_("Ürün"), K_("Marka"), K_("Grup"), K_("Rol"), K_("Rakip son fiyat", "tl2"), K_("Son alış", "tl2"), ...V.plan.map(p => K_(p, "tl2"))],
         satirlar: L.map(u => { const f = V.fiyat[u.id]; return [u.ad, u.marka, u.alt, ROL_AD[f.rol], f.son_s, f.son_a, ...f.f]; }) },
-      { ad: "Tahmini kâr oranı", kolonlar: [K_("Ürün"), ...V.plan.map(p => K_(p, "yuzde"))], satirlar: L.map(u => [u.ad, ...V.fiyat[u.id].mj.map(x => x == null ? "" : x)]) }], pdfIlk: 1, pdfYatay: true };
+      { ad: "KDV hariç fiyatlar", kolonlar: [K_("Ürün"), K_("Grup"), K_("KDV %"), ...V.plan.map(p => K_(p, "tl2"))],
+        satirlar: L.map(u => [u.ad, u.alt, kdvOran(u), ...V.fiyat[u.id].f.map(x => kdvHaric(x, u))]) },
+      { ad: "Tahmini kâr oranı", kolonlar: [K_("Ürün"), ...V.plan.map(p => K_(p, "yuzde"))], satirlar: L.map(u => [u.ad, ...V.fiyat[u.id].mj.map(x => x == null ? "" : x)]) }], pdfIlk: 2, pdfYatay: true };
   }
   if (s === "siparis") {
     const plan = siparisFiltreli();
@@ -261,3 +263,96 @@ const REHBER = {
 function rehber(k) { const r = REHBER[k]; if (!r) return "";
   return `<details class="rehber" ${D.rehberAcik !== false ? "open" : ""}><summary>${ikon("yardim")} Bu sayfada ne yapabilirim?</summary><ul>${r.map(x => `<li>${x}</li>`).join("")}</ul></details>`; }
 document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("rehber")) D.rehberAcik = e.target.open; }, true);
+
+/* ================= KDV HARİÇ FİYAT =================
+   Önerilen fiyatlar KDV dahildir. KDV oranı grup (alt grup) bazında tutulur.
+   Varsayılan oranlar resmi kaynaktan DOĞRULANMADI; kullanıcı panelden değiştirebilir (bu bilgisayarda saklanır). */
+const KDV_ANAHTAR = "saymar_kdv_v1";
+const KDV_TEMEL = new Set(["Ekmek / Unlu Mamul", "Süt", "Peynir", "Hellim", "Yumurta", "Et / Tavuk / Balık", "Meyve / Sebze",
+  "Makarna / Pirinç / Bakliyat / Un", "Yoğurt / Tatlı", "Ayran / Kefir", "Tereyağı / Margarin", "Bebek Maması"]);
+const KDV_GENEL = 16, KDV_INDIRIMLI = 5;
+let KDV_AYAR = (() => { try { return JSON.parse(localStorage.getItem(KDV_ANAHTAR) || "{}") || {}; } catch (e) { return {}; } })();
+function kdvVarsayilan(alt) { return KDV_TEMEL.has(alt) ? KDV_INDIRIMLI : KDV_GENEL; }
+function kdvOran(u) { const v = KDV_AYAR[u.alt]; return v != null && v !== "" && isFinite(+v) ? +v : kdvVarsayilan(u.alt); }
+function kdvHaric(fiyat, u) { return fiyat == null || !isFinite(fiyat) ? null : Math.round(fiyat / (1 + kdvOran(u) / 100) * 100) / 100; }
+function kdvKaynak(u) { return KDV_AYAR[u.alt] != null && KDV_AYAR[u.alt] !== "" ? "(sizin girdiğiniz)" : "(varsayılan, doğrulanmadı)"; }
+function kdvDurumMetni() {
+  const n = Object.keys(KDV_AYAR).filter(k => KDV_AYAR[k] !== "").length;
+  return n ? `Sizin girdiğiniz oran: <b>${n} grup</b>. Diğer gruplarda varsayılan oran kullanılıyor.`
+    : `<b>Dikkat:</b> Oranlar henüz doğrulanmadı. Varsayılan: temel gıda (ekmek, süt, peynir, et, meyve-sebze, makarna/un…) %${KDV_INDIRIMLI}, diğer her şey %${KDV_GENEL}. Muhasebenizden kesin oranları alıp buradan girin.`;
+}
+function kdvAyarAc() {
+  const gruplar = {}; U.forEach(u => { (gruplar[u.ana] = gruplar[u.ana] || new Set()).add(u.alt); });
+  const anaSira = Object.keys(gruplar).sort((a, b) => a.localeCompare(b, "tr"));
+  pencereAc(`<h1 style="padding-right:50px">KDV oranları</h1>
+   <p class="alt-yazi">Her grubun KDV oranını yazın. Boş bırakılan grup varsayılan oranı kullanır. Bu bilgisayarda saklanır; tüm fiyat sayfaları hemen güncellenir.</p>
+   <div class="bilgi" style="margin:10px 0">Varsayılanlar resmi kaynaktan doğrulanmadı: temel gıda %${KDV_INDIRIMLI}, diğerleri %${KDV_GENEL}. Kesin oranları muhasebeden alın.</div>
+   <div class="satir" style="gap:8px;margin-bottom:12px"><span class="etiket">Bir bölümün tamamına:</span>
+     <select id="kdvTopluAna">${anaSira.map(a => `<option>${esc(a)}</option>`).join("")}</select>
+     <input id="kdvTopluOran" type="number" min="0" max="100" step="0.5" placeholder="%" style="width:80px"> <button class="dugme ikincil" id="kdvTopluUygula">Uygula</button></div>
+   <div id="kdvListe" style="max-height:55vh;overflow:auto">${anaSira.map(a => `<h3 style="margin:14px 0 6px">${esc(a)}</h3>` +
+     [...gruplar[a]].sort((x, y) => x.localeCompare(y, "tr")).map(alt => `<div class="satir" style="justify-content:space-between;border-bottom:1px solid var(--cizgi,#e8e1cf);padding:5px 0">
+       <span>${esc(alt)}</span><span><input type="number" min="0" max="100" step="0.5" data-kdv-alt="${esc(alt)}" value="${KDV_AYAR[alt] ?? ""}" placeholder="${kdvVarsayilan(alt)}" style="width:80px"> %</span></div>`).join("")).join("")}</div>
+   <div class="satir" style="gap:8px;margin-top:14px"><button class="dugme" id="kdvKaydet">Kaydet</button><button class="dugme ikincil" id="kdvSifirla">Hepsini varsayılana döndür</button></div>`);
+  document.getElementById("kdvTopluUygula").onclick = () => { const a = document.getElementById("kdvTopluAna").value, o = document.getElementById("kdvTopluOran").value;
+    document.querySelectorAll("[data-kdv-alt]").forEach(i => { if ([...gruplar[a]].includes(i.dataset.kdvAlt)) i.value = o; }); };
+  document.getElementById("kdvKaydet").onclick = () => { const yeni = {};
+    document.querySelectorAll("[data-kdv-alt]").forEach(i => { if (i.value !== "" && isFinite(+i.value) && +i.value >= 0 && +i.value <= 100) yeni[i.dataset.kdvAlt] = +i.value; });
+    KDV_AYAR = yeni; try { localStorage.setItem(KDV_ANAHTAR, JSON.stringify(yeni)); } catch (e) {}
+    pencereKapat(); ciz(); bildir("KDV oranları kaydedildi."); };
+  document.getElementById("kdvSifirla").onclick = () => { if (!confirm("Girdiğiniz tüm KDV oranları silinsin mi?")) return;
+    KDV_AYAR = {}; try { localStorage.removeItem(KDV_ANAHTAR); } catch (e) {} pencereKapat(); ciz(); bildir("Varsayılan oranlara dönüldü."); };
+}
+
+/* ================= KATEGORİ DÜZELT =================
+   Yanlış gruptaki ürün panelden düzeltilir. Düzeltme bu bilgisayarda saklanır ve hemen uygulanır.
+   "Düzeltmeleri indir" ile CSV alınır; bu dosya eslestirme/kullanici_duzeltmeleri.csv olarak konunca
+   raporlar da (Excel) aynı düzeltmeyle üretilir. */
+function araDizini(u) { u.ara = " " + norm([u.ad, u.marka, u.alt, u.ana, u.tur, u.hacim].join(" ")) + " "; u.kelime = new Set(u.ara.trim().split(" ")); }
+function kategoriDuzeltAc(id) {
+  const u = UID.get(id); if (!u) return;
+  const altAna = {}; U.forEach(x => { altAna[x.alt] = x.ana; });
+  const analar = [...new Set(U.map(x => x.ana))].sort((a, b) => a.localeCompare(b, "tr"));
+  const altlarOf = a => Object.keys(altAna).filter(k => altAna[k] === a).sort((x, y) => x.localeCompare(y, "tr"));
+  const turlerOf = alt => [...new Set(U.filter(x => x.alt === alt && x.tur).map(x => x.tur))].sort((x, y) => x.localeCompare(y, "tr"));
+  pencereAc(`<h1 style="padding-right:50px">Kategori düzelt</h1><p class="alt-yazi"><b>${esc(baslikHarf(u.ad))}</b> · ${esc(u.marka)}</p>
+   <p class="kucuk">Sistemin verdiği: ${esc(u.ilk.ana)} › ${esc(u.ilk.alt)}${u.ilk.tur ? " › " + esc(u.ilk.tur) : ""}</p>
+   <div style="display:grid;gap:10px;margin-top:12px;max-width:520px">
+    <label>Bölüm<br><select id="kdA" style="width:100%">${analar.map(a => `<option ${a === u.ana ? "selected" : ""}>${esc(a)}</option>`).join("")}</select></label>
+    <label>Grup<br><select id="kdG" style="width:100%"></select></label>
+    <label>Tür (isteğe bağlı; listeden seçin ya da yeni yazın)<br><input id="kdT" list="kdTL" style="width:100%" value="${esc(u.tur || "")}"><datalist id="kdTL"></datalist></label>
+   </div>
+   <div class="satir" style="gap:8px;margin-top:16px"><button class="dugme" id="kdKaydet">Kaydet</button>${u.duz ? '<button class="dugme ikincil" id="kdGeri">Sistemin verdiğine dön</button>' : ""}<button class="dugme ikincil" onclick="urunAc('${esc(u.id).replace(/'/g, "\\'")}')">Vazgeç</button></div>
+   <p class="kucuk" style="margin-top:12px">Düzeltme bu bilgisayarda saklanır. Excel raporlarına da geçmesi için "Nasıl Kullanılır?" sayfasından <b>Düzeltmeleri indir</b> deyip dosyayı gönderin.</p>`);
+  const sA = document.getElementById("kdA"), sG = document.getElementById("kdG"), dl = document.getElementById("kdTL");
+  const gDoldur = () => { const l = altlarOf(sA.value); sG.innerHTML = l.map(g => `<option ${g === u.alt ? "selected" : ""}>${esc(g)}</option>`).join(""); tDoldur(); };
+  const tDoldur = () => { dl.innerHTML = turlerOf(sG.value).map(t => `<option value="${esc(t)}">`).join(""); };
+  sA.onchange = gDoldur; sG.onchange = () => { document.getElementById("kdT").value = ""; tDoldur(); }; gDoldur();
+  document.getElementById("kdKaydet").onclick = () => {
+    const d = { ana: sA.value, alt: sG.value, tur: document.getElementById("kdT").value.trim() };
+    const o = kduzOku();
+    if (d.ana === u.ilk.ana && d.alt === u.ilk.alt && d.tur === (u.ilk.tur || "")) delete o[u.id];
+    else o[u.id] = { ...d, ad: u.ad, tarih: new Date().toISOString().slice(0, 10) };
+    if (!kduzYaz(o)) { bildir("Bu tarayıcı düzeltmeyi saklayamıyor (gizli pencere olabilir)."); }
+    Object.assign(u, d); u.duz = !!o[u.id]; araDizini(u); ciz(); urunAc(u.id); bildir("Kategori kaydedildi.");
+  };
+  const g = document.getElementById("kdGeri"); if (g) g.onclick = () => { const o = kduzOku(); delete o[u.id]; kduzYaz(o);
+    Object.assign(u, u.ilk); u.duz = false; araDizini(u); ciz(); urunAc(u.id); bildir("Sistemin verdiği kategoriye dönüldü."); };
+}
+function duzeltmeKarti() {
+  const o = kduzOku(); const L = Object.keys(o).map(id => [UID.get(id), o[id]]).filter(x => x[0]);
+  return `<div class="kart" style="margin-top:18px"><h2>✎ Kategori düzeltmelerim (${L.length})</h2>
+   <p class="kucuk">Bir ürünün grubu yanlışsa ürüne tıklayın → <b>Kategori düzelt</b>. Düzeltmeler bu bilgisayarda saklanır.
+   Excel raporlarına da geçmesi için dosyayı indirip gönderin (dosya, analiz klasöründe <b>eslestirme/kullanici_duzeltmeleri.csv</b> olarak kullanılır).</p>
+   ${L.length ? `<div class="tablo-kutu"><table><thead><tr><th>Ürün</th><th>Sistemin verdiği</th><th>Sizin düzeltmeniz</th><th>Tarih</th></tr></thead><tbody>${L.map(([u, d]) =>
+     `<tr class="tik" data-id="${esc(u.id)}"><td>${esc(baslikHarf(u.ad))}</td><td class="kucuk">${esc(u.ilk.alt)}${u.ilk.tur ? " › " + esc(u.ilk.tur) : ""}</td><td><b>${esc(d.alt)}</b>${d.tur ? " › " + esc(d.tur) : ""}</td><td class="kucuk">${esc(d.tarih || "")}</td></tr>`).join("")}</tbody></table></div>
+   <div class="satir" style="gap:8px;margin-top:10px"><button class="dugme" onclick="duzeltmeIndir()">Düzeltmeleri indir (CSV)</button><button class="dugme ikincil" onclick="duzeltmeTemizle()">Hepsini sil</button></div>` : '<p class="kucuk">Henüz düzeltme yok.</p>'}</div>`;
+}
+function duzeltmeIndir() {
+  const o = kduzOku(); const h = v => { const s = String(v ?? ""); return /[,"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const satir = [["urun_id", "urun_adi", "ana_bolum", "alt_grup", "tur", "tarih"], ...Object.keys(o).map(id => [id, o[id].ad || (UID.get(id) || {}).ad || "", o[id].ana, o[id].alt, o[id].tur || "", o[id].tarih || ""])];
+  dosyaKaydet("kullanici_duzeltmeleri.csv", new Blob(["\ufeff" + satir.map(r => r.map(h).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+}
+function duzeltmeTemizle() { if (!confirm("Tüm kategori düzeltmeleriniz silinsin mi?")) return; kduzYaz({});
+  U.forEach(u => { if (u.duz) { Object.assign(u, u.ilk); u.duz = false; araDizini(u); } }); ciz(); bildir("Düzeltmeler silindi."); }
+Object.assign(window, { kdvAyarAc, kategoriDuzeltAc, duzeltmeIndir, duzeltmeTemizle });

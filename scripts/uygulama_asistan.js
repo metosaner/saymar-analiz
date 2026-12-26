@@ -126,7 +126,7 @@ function cFiyat(v, aylar) {
   const son = (() => { for (let m = 8; m >= 0; m--) if (u.adet[m] > 0) return { m, s: u.ciro[m] / u.adet[m], a: u.mal[m] > 0 ? u.mal[m] / u.adet[m] : null }; return null; })();
   if (!f) return `<b>${esc(baslikHarf(u.ad))}</b> için fiyat önerisi yok: ürün çok az sattığı için öneri listesine alınmadı.${son ? ` Rakibin son satış fiyatı (${AYT[son.m]}): <b>${TL2(son.s)}</b>.` : ""}<br>${btn("Ürünü aç", "urun:" + u.id)}`;
   const idx = aylar.length ? [...new Set(aylar.map(planIndexAy))] : [planAyIndex(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1)), planAyIndex(new Date(new Date().getFullYear(), new Date().getMonth() + 2, 1)), planAyIndex(new Date(new Date().getFullYear(), new Date().getMonth() + 3, 1))];
-  let h = `<b>${esc(baslikHarf(u.ad))}</b> — önerilen raf fiyatı (KDV dahil):<ul>${[...new Set(idx)].map(i => `<li>${esc(V.plan[i])}: <b>${TL2(f.f[i])}</b> <span class="kucuk">(tahmini kâr ${YUZ(f.mj[i])}${(() => { const tm = TA[i].ay; return tm <= 8 && f.rk[tm] != null ? `, rakip 2026 aynı ay ${TL2(f.rk[tm])}` : ""; })()})</span></li>`).join("")}</ul>
+  let h = `<b>${esc(baslikHarf(u.ad))}</b> — önerilen raf fiyatı (KDV dahil):<ul>${[...new Set(idx)].map(i => `<li>${esc(V.plan[i])}: <b>${TL2(f.f[i])}</b> <span class="kucuk">(KDV hariç ${TL2(kdvHaric(f.f[i], u))}, KDV %${nf1.format(kdvOran(u))}; tahmini kâr ${YUZ(f.mj[i])}${(() => { const tm = TA[i].ay; return tm <= 8 && f.rk[tm] != null ? `, rakip 2026 aynı ay ${TL2(f.rk[tm])}` : ""; })()})</span></li>`).join("")}</ul>
     Rakibin son fiyatı <b>${TL2(f.son_s)}</b>, son alış fiyatı ${TL2(f.son_a)}. Ürün tipi: <b>${ROL_AD[f.rol]}</b>. ${esc(rolAciklama(f.rol))}<br>`;
   return h + btn("Fiyat Önerileri sayfası", "fiyat:" + u.id) + btn("Sipariş listesine ekle", "sepet:" + u.id);
 }
@@ -245,7 +245,8 @@ function asistanCevap(soruHam) {
   if (yon) { const s = cSayfa(qq); if (s) return s; }
   if (/\b(bayram|tatil|ozel gun|paskalya|noel|yilbasi|ramazan)/.test(qq) && !/\bkampanya/.test(qq)) return cOzelGun();
   if (/\b(kampanya|indirim|promosyon)/.test(qq)) return cKampanya(qq, v, aylar);
-  if (/\b(fiyat|kaca|kac para|kac tl|kac lira|ne kadara|raf fiyat)/.test(qq)) return cFiyat(v, aylar);
+  if (/\bkdv\b/.test(qq) && (!v || /oran/.test(qq))) return `Önerilen fiyatlar <b>KDV dahildir</b>. Fiyat Önerileri sayfasında her ürünün <b>KDV hariç</b> fiyatı da yazar. ${kdvDurumMetni()} Oranları Fiyat Önerileri sayfasındaki <b>⚙ KDV oranlarını ayarla</b> düğmesinden değiştirebilirsiniz.<br>${btn("Fiyat Önerileri", "git:fiyat")}`;
+  if (/\b(fiyat|kaca|kac para|kac tl|kac lira|ne kadara|raf fiyat|kdv)/.test(qq)) return cFiyat(v, aylar);
   const almaSorusu = /\b(alalim mi|almali mi|almali miyiz|alayim mi|alsak mi|alinir mi|alinmali mi|almaya deger|az sat)/.test(qq);
   if (almaSorusu && v && (v.tur !== "urun" || v.deger.karar)) { const L = v.tur === "urun" ? [v.deger] : varlikUrunleri(v); if (v.tur === "urun" || L.some(u => u.karar)) return cAlmayin(v); }
   if (/\b(siparis|alalim|almali|stok|kac tane al|ne kadar al|artir|azalt)/.test(qq)) return cSiparis(v, aylar);

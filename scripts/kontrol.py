@@ -310,7 +310,17 @@ def main():
          "Yasanın tam metnine bu ortamdan erişilemedi; Resmi Gazete özeti ve arama sonuçlarına dayanıldı.",
          "24. **KKTC'de alkol indirimini yasaklayan düzenleme bulunamadı;** Türkiye'nin alkol reklam yasağı ve 22:00 satış yasağı KKTC'de geçerli sayılmadı. Avukata teyit ettirin.",
          "25. KKTC'ye özgü bayramlar (20 Temmuz, 1 Ağustos, 15 Kasım) ve Kurban Bayramı'nın KKTC'deki kesin başlangıcı aramada resmi kaynaktan doğrulanamadı; [B] olarak işaretlendi.",
-         "26. Ekim–Aralık için veri yok; o ayların önerileri yalnızca araştırmaya dayanıyor."]
+         "26. Ekim–Aralık için veri yok; o ayların önerileri yalnızca araştırmaya dayanıyor.",
+         "## Panel",
+         "27. **KDV oranları doğrulanmadı.** KKTC Vergi Dairesi'nin KDV Oranları Tüzüğü bu ortamdan açılamadı. Panelde varsayılan: "
+         "temel gıda (ekmek, süt, yoğurt, ayran, peynir, hellim, tereyağı, yumurta, et, meyve-sebze, makarna/pirinç/un, bebek maması) %5, diğer her şey %16. "
+         "KDV hariç fiyat = KDV dahil fiyat ÷ (1 + oran). Oranlar panelde grup bazında değiştirilebilir; muhasebeden teyit edin.",
+         "28. Paneldeki 'Kategori düzelt' düzeltmeleri önce o bilgisayarın tarayıcısında saklanır. Raporlara geçmesi için indirilen dosya "
+         "eslestirme/kullanici_duzeltmeleri.csv olarak konur; sınıflandırma her çalıştığında en son ve en güçlü kural olarak uygulanır.",
+         "29. İnternette bulunamayan iki marka adlarından sınıflandırıldı: Bellardo (çeşit adları: Coconut, Almond, Hazelnut → çikolata/şekerleme) ve "
+         "Salanki (BBQ, Cheese → cips). Greta = tuzlu kraker, Minifesto = Manifesto mini sigarillo olarak doğrulandı.",
+         "30. Kategori doğruluk ölçümü: rastgele 300 ürün elle kontrol edildi, 10 ürün yanlış gruptaydı (%96,7 ürün sayısına göre, %99,8 ciroya göre). "
+         "Ayrı 200 ürünlük ikinci örnekte 3 hata vardı (%98,5). Bulunan hataların hepsi ve aynı kalıptaki benzer ürünler düzeltildi."]
     (C.KOK / "VARSAYIMLAR.md").write_text("\n".join(V), encoding="utf-8")
     print(f"KONTROL_RAPORU.md ve VARSAYIMLAR.md yazıldı | mutabakat: {'OK' if ok_a and ok_b else 'FARK'} | excel: {'OK' if tum_ok else 'SORUN'}")
 

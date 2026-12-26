@@ -227,6 +227,12 @@ const DIGER = getComputedStyle(document.documentElement).getPropertyValue("--dig
 const U = V.urunler.map((r,i)=>({i, id:r[0], ad:r[1], marka:V.markalar[r[2]], ana:V.analar[r[3]], alt:V.altlar[r[4]], hacim:r[5],
   abc:r[6], xyz:r[7], adet:r[8], ciro:r[9], kar:r[10], mal:r[11], olu:r[12],
   karar:(r[13]!=null&&r[13]>=0)?V.kararlar[r[13]]:"", tur:r[14]||""}));
+/* Kullanıcının kategori düzeltmeleri: bu bilgisayarın tarayıcısında saklanır */
+const KDUZ_ANAHTAR="saymar_kategori_duzeltme_v1";
+function kduzOku(){ try{ return JSON.parse(localStorage.getItem(KDUZ_ANAHTAR)||"{}")||{}; }catch(e){ return {}; } }
+function kduzYaz(o){ try{ localStorage.setItem(KDUZ_ANAHTAR,JSON.stringify(o)); return true; }catch(e){ return false; } }
+const KDUZ=kduzOku();
+U.forEach(u=>{ u.ilk={ana:u.ana,alt:u.alt,tur:u.tur}; const d=KDUZ[u.id]; if(d){ u.ana=d.ana||u.ana; u.alt=d.alt||u.alt; u.tur=d.tur!=null?d.tur:u.tur; u.duz=true; } });
 /* Az satan ürünler için karar renkleri ve kısa açıklamalar */
 const KARAR_STIL={"Premium / vitrin":["#8a6d1d","#f6ecd0","★","Pahalı ama kâr bırakıyor"],"Rakip bırakmış":["#1f5c8a","#dcebf6","↺","Satıyordu, rakipte bitti"],
   "Yeni ürün":["#2f6b3a","#dcefdc","✚","Yeni geldi"],"Sezonluk":["#6b4a8a","#ebe1f3","❄","Sadece kışın satıyor"],"Temel ürün":["#2f5d5d","#dcefee","⌂","Markette olması gereken"],
@@ -244,7 +250,7 @@ const SAY = n => (n==null||isNaN(n)) ? "–" : (Math.abs(n)<10 && n%1 ? nf1.form
 const YUZ = n => (n==null||isNaN(n)||!isFinite(n)) ? "–" : "%"+nf1.format(n*100);
 const KISA = n => { const a=Math.abs(n); return a>=1e6? nf1.format(n/1e6)+" mn" : a>=1e3? nf0.format(n/1e3)+" bin" : nf0.format(n); };
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const baslikHarf = s => { const tumTr=/[İŞĞÜÖÇışğüöç]/.test(String(s)); return String(s).split(/(\s+)/).map(w=>{ const tr=tumTr; const k=tr? w.toLocaleLowerCase("tr-TR") : w.toLowerCase();
+const baslikHarf = s => { return String(s).split(/(\s+)/).map(w=>{ const tr=/[İı]/.test(w); const k=tr? w.toLocaleLowerCase("tr-TR") : w.toLowerCase();
   return k.replace(/(^|[\-\/(.])(\S)/, (m,a,b)=>a+(tr? b.toLocaleUpperCase("tr-TR") : b.toUpperCase())); }).join(""); };
 const ABC_AD = {A:"Çok önemli",B:"Önemli",C:"Az satıyor"};
 const abcRozet = a => `<span class="rozet2 r-${(a||"c").toLowerCase()}" title="ABC sınıfı: ${a}">${ABC_AD[a]||a}</span>`;
@@ -476,15 +482,15 @@ function urunTablosuGuncelle(){
 function urunAc(id){ const u=UID.get(id); if(!u) return; const f=V.fiyat[id]; const p=V.siparis.find(x=>x.id===id);
   const satis=u.adet.map((a,m)=>a>0?u.ciro[m]/a:NaN), alis=u.adet.map((a,m)=>a>0&&u.mal[m]>0?u.mal[m]/a:NaN);
   const top={c:u.ciro.reduce((a,b)=>a+b,0),k:u.kar.reduce((a,b)=>a+b,0),a:u.adet.reduce((a,b)=>a+b,0)};
-  pencereAc(`<h1 style="padding-right:50px">${esc(baslikHarf(u.ad))}</h1><p class="alt-yazi">${esc(u.marka)} · ${esc(u.ana)} › ${esc(u.alt)} ${u.hacim?"· "+esc(u.hacim):""} &nbsp; ${abcRozet(u.abc)}</p>
-   <div class="satir" style="gap:8px;margin-top:10px"><button class="dugme" data-sepet="${esc(u.id)}">${ikon("sepet")} ${SEPET.has(u.id)?"Listede (adedi Sipariş Listesi'nden değiştirin)":"Sipariş listesine ekle"}</button><button class="dugme ikincil" onclick="pencereKapat();asistanSor('${esc(baslikHarf(u.ad)).replace(/'/g,"")} ne kadar satıldı')">Asistana sor</button></div>
+  pencereAc(`<h1 style="padding-right:50px">${esc(baslikHarf(u.ad))}</h1><p class="alt-yazi">${esc(u.marka)} · ${esc(u.ana)} › ${esc(u.alt)} ${u.hacim?"· "+esc(u.hacim):""}${u.tur?" · "+esc(u.tur):""} &nbsp; ${abcRozet(u.abc)}${u.duz?' <span class="rozet2" style="background:#f6ecd0;color:#8a6d1d">✎ sizin düzeltmeniz</span>':""}</p>
+   <div class="satir" style="gap:8px;margin-top:10px"><button class="dugme" data-sepet="${esc(u.id)}">${ikon("sepet")} ${SEPET.has(u.id)?"Listede (adedi Sipariş Listesi'nden değiştirin)":"Sipariş listesine ekle"}</button><button class="dugme ikincil" onclick="pencereKapat();asistanSor('${esc(baslikHarf(u.ad)).replace(/'/g,"")} ne kadar satıldı')">Asistana sor</button><button class="dugme ikincil" onclick="kategoriDuzeltAc('${esc(u.id).replace(/'/g,"\\'")}')">✎ Kategori düzelt</button></div>
    ${u.karar?`<div class="${u.karar==="Almayın"?"uyari":"bilgi"}" style="margin-top:12px">${kararRozet(u.karar)} <b>${esc(V.kararEylem[V.kararlar.indexOf(u.karar)]||"")}</b><br><span class="kucuk">${esc(u.olu)}</span></div>`:""}
    <div class="izgara g4" style="margin-top:16px">${kpi("Toplam ciro",TL(top.c),"9 ay")}${kpi("Brüt kâr",TL(top.k),"Aylık maliyetle")}${kpi("Kâr oranı",YUZ(top.c?top.k/top.c:NaN),"")}${kpi("Satılan adet",SAY(top.a),"Günlük ort. "+SAY(top.a/GUN.reduce((a,b)=>a+b,0)))}</div>
    <div class="kart" style="margin-top:16px"><h2>Aylık satış adedi</h2><div class="grafik">${cubukGrafik(AY.map((a,i)=>a+(i===8?"*":"")),u.adet,{fmt:v=>SAY(v)+" adet",ek:u.ciro.map(c=>"Ciro: "+TL(c)),h:220})}</div></div>
    <div class="kart" style="margin-top:16px"><h2>Ay ay rakam ve fiyatlar (2026, rakip)</h2><div class="tablo-kutu"><table><thead><tr><th>Ay</th><th class="sayi">Adet</th><th class="sayi">Ciro</th><th class="sayi">Satış fiyatı</th><th class="sayi">Alış fiyatı</th><th class="sayi">Kâr</th><th class="sayi">Kâr oranı</th></tr></thead><tbody>
      ${AY.map((a,m)=>`<tr><td>${AYT[m]}${m===8?" (1-15)":""}</td><td class="sayi">${SAY(u.adet[m])}</td><td class="sayi">${TL(u.ciro[m])}</td><td class="sayi">${TL2(satis[m])}</td><td class="sayi">${TL2(alis[m])}</td><td class="sayi">${TL(u.kar[m])}</td><td class="sayi">${YUZ(u.ciro[m]?u.kar[m]/u.ciro[m]:NaN)}</td></tr>`).join("")}</tbody></table></div></div>
    ${f?`<div class="kart" style="margin-top:16px"><h2>SAYMAR için önerilen raf fiyatı</h2><p class="kucuk" style="margin-top:-6px">${rolAciklama(f.rol)} Rakibin son fiyatı ${TL2(f.son_s)}, son alış fiyatı ${TL2(f.son_a)}. Aylık fiyat artışı payı %${nf1.format(f.enf)}.</p>
-     <div class="tablo-kutu"><table><thead><tr>${V.plan.map(p=>`<th class="sayi">${esc(p.replace(" 20"," '"))}</th>`).join("")}</tr></thead><tbody><tr>${f.f.map(x=>`<td class="sayi"><b>${TL2(x)}</b></td>`).join("")}</tr><tr>${f.mj.map(x=>`<td class="sayi kucuk">kâr ${YUZ(x)}</td>`).join("")}</tr></tbody></table></div></div>`:""}
+     <div class="tablo-kutu"><table><thead><tr>${V.plan.map(p=>`<th class="sayi">${esc(p.replace(" 20"," '"))}</th>`).join("")}</tr></thead><tbody><tr>${f.f.map(x=>`<td class="sayi"><b>${TL2(x)}</b></td>`).join("")}</tr><tr>${f.f.map(x=>`<td class="sayi kucuk">KDV hariç ${TL2(kdvHaric(x,u))}</td>`).join("")}</tr><tr>${f.mj.map(x=>`<td class="sayi kucuk">kâr ${YUZ(x)}</td>`).join("")}</tr></tbody></table></div><p class="kucuk">KDV oranı: %${nf1.format(kdvOran(u))} ${kdvKaynak(u)} · <a href="#" onclick="kdvAyarAc();return false">KDV oranlarını değiştir</a></p></div>`:""}
    ${p?`<div class="kart" style="margin-top:16px"><h2>Sipariş planı</h2><div class="bilgi" style="margin-bottom:10px">${esc(p.txt)}</div>${siparisSatirTablosu([p])}</div>`:""}`);
 }
 function pencereAc(html){ document.getElementById("pencere").innerHTML=`<button class="kapat" aria-label="Kapat" onclick="pencereKapat()">×</button>`+html; document.getElementById("perde").classList.add("acik"); document.body.style.overflow="hidden"; }
@@ -587,10 +593,12 @@ function sFiyat(){
   I().innerHTML=`<div class="baslik"><div><h1>Fiyat Önerileri</h1><p class="alt-yazi">Her ürün için ay ay önerilen raf fiyatı (Aralık 2026 – Kasım 2027).</p></div>${indirDugmeleri()}</div>${rehber("fiyat")}
    <div class="bilgi" style="margin-bottom:14px"><b>Fiyat nasıl hesaplandı?</b> Rakibin bu ürünü en son sattığı fiyat alındı. Rakip 2026'da fiyatlarını her ay ortalama %${nf1.format(Object.values(V.enflasyon).reduce((a,b)=>a+b,0)/Object.keys(V.enflasyon).length)} artırdı; bu artış ileriki aylara eklendi.
    Sonra ürünün rolüne göre ayar yapıldı: <b>Müşteri çeken</b> ürünler %3 ucuz, <b>Kârlı/turist</b> ürünler yoğun sezonda %5 pahalı. Fiyat hiçbir zaman alış fiyatının %12 üstünün altına inmez (müşteri çeken ürünlerde %3). <b>Tütün ürünlerinde</b> fiyatı dağıtıcı belirlediği için rakibin güncel fiyatı aynen önerildi. Fiyatlar rakibin kullandığı biçime yuvarlandı (ör. 149,99).</div>
+   <div class="bilgi" style="margin-bottom:14px;background:#f6ecd0;border-color:#e6d49a"><b>KDV hariç fiyat:</b> Önerilen fiyat KDV dahildir; "KDV hariç" sütunu = fiyat ÷ (1 + KDV oranı). ${kdvDurumMetni()}
+   <button class="dugme ikincil" style="margin-left:6px" onclick="kdvAyarAc()">⚙ KDV oranlarını ayarla</button></div>
    ${filtreCubugu(true).replace(/<div class="satir"><span class="etiket">Aylar<\/span>[\s\S]*?<\/div>\s*<div class="satir"><span class="etiket">Bölüm/,'<div class="satir"><span class="etiket">Bölüm')}
    <div class="kart" style="margin-bottom:14px"><div class="satir"><span class="etiket">Hangi ay?</span>${V.plan.map((p,i)=>`<button class="cip ${i===m?"secili":""}" data-fay="${i}">${esc(p)}</button>`).join("")}</div></div>
-   <div class="tablo-kutu"><table><thead><tr><th></th><th>Ürün</th><th>Rol</th><th class="sayi">Rakibin son fiyatı</th><th class="sayi">Alış (son)</th><th class="sayi">Önerilen fiyat<br><span class="kucuk">${esc(V.plan[m])}</span></th><th class="sayi">Tahmini kâr oranı</th><th class="sayi">Rakip aynı ay 2026</th></tr></thead><tbody>
-   ${g.map(u=>{ const f=V.fiyat[u.id]; const ay=TA[m].ay; return `<tr class="tik" data-id="${esc(u.id)}"><td style="width:44px"><button class="arti" data-sepet="${esc(u.id)}" title="Sipariş listesine ekle" aria-label="Sipariş listesine ekle">${ikon("arti")}</button></td><td><div class="urun-ad">${esc(baslikHarf(u.ad))}</div><div class="kucuk">${esc(u.alt)}</div></td><td><span class="rozet2 ${ROL_RZ[f.rol]}" title="${esc(rolAciklama(f.rol))}">${ROL_AD[f.rol]}</span></td><td class="sayi">${TL2(f.son_s)}</td><td class="sayi kucuk">${TL2(f.son_a)}</td><td class="sayi"><b style="font-size:16.5px;color:var(--y800)">${TL2(f.f[m])}</b></td><td class="sayi">${YUZ(f.mj[m])}</td><td class="sayi kucuk">${ay<=8&&f.rk[ay]!=null?TL2(f.rk[ay]):"veri yok"}</td></tr>`; }).join("")}
+   <div class="tablo-kutu"><table><thead><tr><th></th><th>Ürün</th><th>Rol</th><th class="sayi">Rakibin son fiyatı</th><th class="sayi">Alış (son)</th><th class="sayi">Önerilen fiyat<br><span class="kucuk">${esc(V.plan[m])}</span></th><th class="sayi">KDV hariç<br><span class="kucuk">(oran)</span></th><th class="sayi">Tahmini kâr oranı</th><th class="sayi">Rakip aynı ay 2026</th></tr></thead><tbody>
+   ${g.map(u=>{ const f=V.fiyat[u.id]; const ay=TA[m].ay; return `<tr class="tik" data-id="${esc(u.id)}"><td style="width:44px"><button class="arti" data-sepet="${esc(u.id)}" title="Sipariş listesine ekle" aria-label="Sipariş listesine ekle">${ikon("arti")}</button></td><td><div class="urun-ad">${esc(baslikHarf(u.ad))}</div><div class="kucuk">${esc(u.alt)}</div></td><td><span class="rozet2 ${ROL_RZ[f.rol]}" title="${esc(rolAciklama(f.rol))}">${ROL_AD[f.rol]}</span></td><td class="sayi">${TL2(f.son_s)}</td><td class="sayi kucuk">${TL2(f.son_a)}</td><td class="sayi"><b style="font-size:16.5px;color:var(--y800)">${TL2(f.f[m])}</b></td><td class="sayi">${TL2(kdvHaric(f.f[m],u))}<div class="kucuk">%${nf1.format(kdvOran(u))}</div></td><td class="sayi">${YUZ(f.mj[m])}</td><td class="sayi kucuk">${ay<=8&&f.rk[ay]!=null?TL2(f.rk[ay]):"veri yok"}</td></tr>`; }).join("")}
    </tbody></table></div>${liste.length>D.goster?`<div class="daha"><button class="dugme" id="dahaF">Daha fazla göster (${nf0.format(liste.length-D.goster)})</button></div>`:""}`;
   filtreBagla(); const a=document.getElementById("ara"); if(a){ a.oninput=null; let z; a.addEventListener("input",()=>{ clearTimeout(z); z=setTimeout(()=>{ D.sorgu=a.value; D.goster=50; sFiyat(); const b=document.getElementById("ara"); b.focus(); b.setSelectionRange(b.value.length,b.value.length); },250); }); }
   const on=document.getElementById("oneri"); if(on&&oneri.length){ on.innerHTML=`Bunu mu demek istediniz? ${oneri.map(o=>`<button data-oneri="${esc(o)}">${esc(o)}</button>`).join("")}`; on.querySelectorAll("button").forEach(b=>b.onclick=()=>{ D.sorgu=b.dataset.oneri; sFiyat(); }); }
@@ -667,7 +675,8 @@ function sYardim(){
      <b>Müşteri çeken</b><span>Çok satılan ucuz ürünler (su, ekmek, süt, bira). Ucuz tutulursa müşteri gelir.</span>
      <b>Kârlı / turist</b><span>Turistin fiyata az baktığı, kârı yüksek ürünler (plaj ürünleri, güneş kremi, hediyelik).</span>
      <b>Eylül*</b><span>Veride Eylül sadece 1-15 Eylül. Ayları karşılaştırırken günlük ortalamaya bakın.</span></div></div>
-   <div class="uyari" style="margin-top:18px">Bu rakamlar <b>rakibin</b> satışlarıdır. SAYMAR'ın kendi satışları farklı olacaktır; ilk aylarda daha az sipariş verip gerçek satışa göre artırın.</div>`;
+   <div class="uyari" style="margin-top:18px">Bu rakamlar <b>rakibin</b> satışlarıdır. SAYMAR'ın kendi satışları farklı olacaktır; ilk aylarda daha az sipariş verip gerçek satışa göre artırın.</div>
+   ${duzeltmeKarti()}`;
 }
 
 /*__EK__*/
