@@ -352,7 +352,8 @@ def main():
     bas = sayfa.index("<title>"); son = sayfa.index("</head>")
     ust = sayfa[bas:son].replace('<meta name="viewport" content="width=device-width, initial-scale=1">\n', "")
     govde = sayfa[sayfa.index("<body>") + 6: sayfa.rindex("</body>")]
-    ust = ust.replace("</title>", '</title>\n<meta name="claude:viewport-fit-sides" content="cover">', 1)
+    ust = ust.replace("</title>", '</title>\n<meta name="claude:search" content="Bir marketin satış ve satın alma paneli. Ürün, marka ve aya göre ciro, fiyat önerileri, sipariş planı ve kampanya takvimi gösterir. Koyu yeşil ve krem renkli, menülü bir yönetim paneli.">'
+                      '\n<meta name="claude:viewport-fit-sides" content="cover">', 1)
     (ad / "index.html").write_text(ust + govde, encoding="utf-8")
     print(f"SAYMAR_Uygulama.html: {len(urunler):,} ürün, {len(fiyat):,} fiyat önerisi, {len(plan)} sipariş planı, "
           f"{len(veri['kampanya'])} kampanya | {yol.stat().st_size/1e6:.1f} MB")
