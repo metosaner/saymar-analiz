@@ -57,6 +57,8 @@ function varlikCoz(metin) {
   const harfli = kel.filter(w => /[a-z]/.test(w));
   const kok = w => ALT_TAKMA[w] ? w : (w.replace(/(deki|daki|teki|taki|nde|nda|de|da|te|ta|nin|nun|in|un|yi|yu|ya|ye|si|su|i|u)$/, "") || w);
   if (harfli.length === 1 && kel.every(w => /[a-z]/.test(w) || /^\d{1,2}$/.test(w)) && ALT_TAKMA[kok(harfli[0])]) return { tur: "alt", deger: ALT_TAKMA[kok(harfli[0])] };
+  const anaAd = [...new Set(Object.values(ANA_TAKMA))].find(a => { const n = norm(a).replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim(); return n === t || (harfli.length >= 2 && n.startsWith(t)); });
+  if (anaAd) return { tur: "ana", deger: anaAd };
   if (harfli.length >= 2 && harfli.length <= 3 && kel.every(w => /[a-z]/.test(w) || /^\d{1,2}$/.test(w))) {   // "kedi maması", "kadın hijyeni" gibi grup adları
     const es = V.altlar.find(a => { const p = norm(a).split(" "); return harfli.every(w => p.some(x => x.startsWith(w.slice(0, Math.max(3, w.length - 3))))); });
     if (es && harfli.length >= 2) return { tur: "alt", deger: es };
@@ -78,7 +80,7 @@ function varlikCoz(metin) {
   const sirali = sonuc.slice(0, 30).sort((a, b) => aramaPuani(b, t.split(" ").map(x => [x])) - aramaPuani(a, t.split(" ").map(x => [x])) || toplamA(b, "ciro") - toplamA(a, "ciro"));
   return { tur: "urun", deger: sirali[0], alternatif: sirali.slice(1, 5) };
 }
-function varlikAdi(v) { return v.tur === "urun" ? baslikHarf(v.deger.ad) : v.tur === "altlar" ? v.ad : v.tur === "ana" ? baslikHarf(v.deger) : v.deger; }
+function varlikAdi(v) { return v.tur === "urun" ? baslikHarf(v.deger.ad) : v.tur === "altlar" ? v.ad : v.tur === "ana" ? v.deger.toLocaleLowerCase("tr-TR").replace(/(^|[\s\/])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("tr-TR")) : v.deger; }
 function varlikUrunleri(v) {
   if (!v) return U;
   if (v.tur === "urun") return [v.deger]; if (v.tur === "marka") return U.filter(u => u.marka === v.deger);
@@ -92,11 +94,11 @@ const SATIS_AYLAR = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 /* ---------- Cevaplayıcılar ---------- */
 function cSatis(v, aylar) {
   const veriAy = aylar.filter(m => m <= 8); const yok = aylar.filter(m => m > 8);
-  if (aylar.length && !veriAy.length) return `<b>${esc(AYT.concat(["Ekim", "Kasım", "Aralık"])[yok[0]])}</b> ayı için satış verisi yok. Veri Ocak – 15 Eylül 2026 arasını kapsıyor. Bu ay için tahmin istiyorsanız <b>Sipariş Planı</b>'na bakın.<br>${btn("Sipariş planı", "git:siparis")}`;
+  if (aylar.length && !veriAy.length) return `${v ? "<b>" + esc(varlikAdi(v)) + "</b>: " : ""}<b>${esc(AYT.concat(["Ekim", "Kasım", "Aralık"])[yok[0]])}</b> ayı için satış verisi yok. Veri Ocak – 15 Eylül 2026 arasını kapsıyor. Bu ay için tahmin istiyorsanız <b>Sipariş Planı</b>'na bakın.<br>${btn("Sipariş planı", "git:siparis")}`;
   const A = veriAy.length ? veriAy : SATIS_AYLAR; const L = varlikUrunleri(v); const t = topla(L, A);
   const gun = A.reduce((s, m) => s + GUN[m], 0);
   const aylik = SATIS_AYLAR.map(m => L.reduce((s, u) => s + u.adet[m], 0) / GUN[m]); const zirve = aylik.indexOf(Math.max(...aylik));
-  let h = `<b>${esc(varlikAdi(v))}</b>${v.tur === "urun" ? ` <span class="kucuk">(${esc(v.deger.alt)})</span>` : ""} — <b>${esc(ayListesiMetni(A))}</b>:<ul>
+  let h = `<b>${esc(varlikAdi(v))}</b>${v.tur === "urun" ? ` <span class="kucuk">(${esc(v.deger.alt)})</span>` : v.tur === "marka" ? ` <span class="kucuk">(${esc([...new Set(L.map(u => u.alt))].slice(0, 3).join(", "))})</span>` : ""} — <b>${esc(ayListesiMetni(A))}</b>:<ul>
     <li>Satılan: <b>${SAY(t.a)} adet</b> (günde ortalama ${SAY(t.a / gun)})</li><li>Ciro: <b>${TL(t.c)}</b></li><li>Brüt kâr: <b>${TL(t.k)}</b> (kâr oranı ${YUZ(t.c ? t.k / t.c : NaN)})</li>`;
   if (A.length > 1) h += `<li>En çok sattığı ay: <b>${AYT[zirve]}</b> (günde ${SAY(aylik[zirve])} adet)</li>`;
   if (v.tur === "urun") {

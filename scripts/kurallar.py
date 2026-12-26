@@ -40,6 +40,49 @@ H = "EVCİL HAYVAN"
 _SB = r"(?=.*(\d ?CL\b|WINE|SARAP|\bSEK\b|\bDRY\b|SWEET|\bVINO?\b|75CL|75 CL|750 ?ML|375 ?ML|187 ?ML))"
 
 KURALLAR = [
+    # --- 5. tur: marka marka kontrolde bulunan sistematik hatalar (en yüksek öncelik) ---
+    (A, "Cin", r"HENDRI?CK'?S"),
+    (A, "Likör", r"\bDIMARCO\b"),
+    (T, "Sarma Tütün / Nargile", r"PIPE ?TOB|PIPO TUT"),
+    (T, "Puro / Sigarillo", r"^DDA CORONA"),
+    (I, "Gazlı İçecek", r"^(COCA ?-?COLA|PEPSI)\b"),
+    (I, "Hazır Kahve (Şişe/Kutu)", r"MR\.? ?BROWN.*CHOCOLATE|SEK KAHVE"),
+    (I, "Meyve Suyu & Nektar", r"MEYVELIM|KOOP KOKTEYL|MEYVE KOKTEYL|VISNE ICECEGI|MEYVE ICECEGI"),
+    (I, "Enerji İçeceği", r"^OSHEE\b(?!.*(WAFER|TEA|WATER|BATON|\d+ ?GR))"),
+    (E, "Yüzey Temizleyici / Ev Gereçleri", r"YUZEY TEMIZ"),
+    (E, "Kâğıt Ürünler / Folyo", r"KOMILI YUVAM|K\.HAVLU|KAGIT HAVLU|DEV HAVLU"),
+    (K, "Bebek Bakımı", r"\bDALIN\b|^JB (SAMP|OIL)"),
+    (K, "Duş & Sabun", r"^(?!.*(CAMASIR|DETERJAN|ARAP|BULASIK|MATIK|BINGO|PERWOLL|OMO|ALO\b|RAKORDA)).*"
+        r"(SABUN|\bS\.SB\b|\bSOAP\b|DUS JELI|\bD\.? ?JELI?\b|KOMILI (S/GEL|SPA))"),
+    (K, "Cilt & Yüz Bakımı", r"ARKO .*TUP"),
+    (K, "Saç Bakımı", r"COLOR VIVE|SCALP|DREAM LONG|\bSAMP\.|SHAMP"),
+    (K, "Tıraş & Ağda", r"HAIR REMOVAL"),
+    (G, "Makarna / Pirinç / Bakliyat / Un", r"^DR\.? ?OETKER|TOZ SEKER|KUP SEKER|PUDRA SEKER|ESMER SEKER|BULGUR|^ARBELLA\b|"
+        r"^(?!.*(SALATA|SUNGER|PLAJ|\bSOS)).*\bMAKARNA\b"),
+    (G, "Atıştırmalık – Cips", r"^(?!.*(CHOC|COOKIE|BISK|BISC)).*(CURVIES|PRINGLES|CIPSO|PANPAN|KETTLE|\bRUFFLES*\b|\bLAYS\b|DORITOS|"
+        r"\bCHIPS\b|\bCIPS)|\bGONG|PATLAGI|^TORRES\b.*\d+ ?GR"),
+    (G, "Dondurulmuş Gıda", r"^ICELAND\b|MARIFET|SOGAN HALKA|^FEAST\b|^(SF|SUPER ?FRESH)\b(?!.*(TON\b|SALATA|KONS))|\bD[O]?NMUS\b|DONDURULMUS|KHIN[KL]ALI|"
+        r"KROKET|^SPECIALE MINI"),
+    (G, "Konserve / Sos / Yağ / Baharat", r"\bSAUCE\b|BBQ SOS|KETCAP|SALCA|TOP DOWN|BEZELYE|KOZLENMIS|PATLICAN KIZARTMA|"
+        r"GARNITUR|KURUTULMUS DOMATES|HASLANMIS|TURSU|\bKONS\b|FASULYELI TON|POSET (SOMON|AYCICEK)|BLUE DRAGON"),
+    (G, "Atıştırmalık – Kuruyemiş", r"\bDARI\b|ENERJI TABAGI|PEKMEZLI SUCUK|CEVIZLI SUCUK"),
+    (G, "Bisküvi / Kraker", r"ULKER IKRAM|\bIKRAM (CIK|FIN|KREM)|SAKLIKOY|RONDO|\bKRISPI\b|BREAD BITES|\bPB KREMALI|^KREMALI .*61 ?GR|HOSBES|ETI BURCAK|\bCRAX\b|SUT ?BURGER|ETI BALIK|^ETI CIN\b|"
+        r"PETIT BEURRE|PETITO|WALKERS (BREAD FINGERS|PURE BUTTER|CHOC)|BISKOLATA STIX|^ETI (SUTLU )?KREMALI|NUTELLA BISC|"
+        r"^FOXS\b|BISKREM|KURABIY|CHOC(OLATE)? COOKIES?$"),
+    (G, "Ekmek / Unlu Mamul", r"CINNAMON ROLL"),
+    (G, "Et / Tavuk / Balık", r"BAGET BUT|\bKOFTE\b"),
+    (G, "Şarküteri", r"^SAUSAGE WITH"),
+    (G, "Çikolata / Şekerleme", r"DAIRY MILK OREO|FEASTABLES?|KARE BUTUN ANTEP|BISCOLATA (PIA|MINIS|STIX)|ALPROSE|^NEST\.? ?CLAS|"
+        r"OZMO CORNET|BIG BA\b|^CH SKULL|CARAMEL BAR|TRUFFLES?\b"),
+    (G, "Yoğurt / Tatlı", r"SUPANGLE|MUHALLEBI|PROFITEROL|TAVUKGOGSU|KESKUL|^(?!.*TOZ).*(PUDING|\bPUD\b)|^EKER 65"),
+    (G, "Süt", r"ICIM FIT (VANILYA|KAHVE|CILEK|KAKAO)|SUT KAKAO|KAKAO AROMALI"),
+    (G, "Peynir", r"^VONK\b|ARLA BURGER|LABNE"),
+    (G, "Tereyağı / Margarin", r"BIZIM KASE"),
+    (G, "Kahvaltılık (bal, reçel, zeytin, helva)", r"^(?!.*(HERO|PEYNIR|PYNIR|FETA|\bBAR\b)).*(ZEYTIN(?!YAG| YAG|LI)|TAHIN(?!LI)|PEKMEZ(?!LI SUCUK))|FINDIK KREMASI|FISTIGI KREMASI|NUTZILLA|^MACUN\b|"
+        r"SAGLIKLI (CIK\.)?KREMA|SAG\.FIN|KEREMA"),
+    (G, "Hazır Yemek / Sandviç", r"PILAKI|PLAKI|YAPRAK SARMA|\bHUMUS\b"),
+    (G, "Kahvaltılık Gevrek", r"SANTE (FIT|CRUNCH|PROTEIN BROWNIE)"),
+    (G, "Çay", r"CLIFFIELD"),
     # --- Örnek kontrolünde bulunan hatalar için öncelikli kurallar ---
     (K, "Saç Bakımı", r"HOBBY .*(WAVY|CURLY|JOLE|WAX|SAC|GEL\b|SAMP|HAIR)"),
     (K, "Cilt & Yüz Bakımı", r"HOBBY .*(LOSYON|KREM)|ARKO .*(EL K|SKIN|NEM)"),
@@ -59,7 +102,7 @@ KURALLAR = [
     (I, "Enerji İçeceği", r"^(?!.*(MOLFIX|ISLAK|MENDIL|HAVLU)).*(HYDRO BOOST|ISOTONIC|IZOTONIK|POWERADE)"),
     (G, "Ekmek / Unlu Mamul", r"^(?!.*KOOGLES).*(BAGUETTE|BAGET)"),
     (G, "Atıştırmalık – Cips", r"TORRES (BLACK TRUFFLE|SELECTA|PATATAS|.*CHIPS)|MC ?COYS"),
-    (G, "Yumurta", r"^(?!.*(TOYBOX|KINDER|SURPRIZ|CIKOLATA)).*YUMURTA"),
+    (G, "Yumurta", r"^(?!.*(TOYBOX|KINDER|SURPRIZ|SUPRIZ|OZMO|CIKOLATA)).*YUMURTA"),
     (A, "Likör", r"MOZART ?(DARK|WHITE|GOLD|CHOCOLATE)?.*\d ?CL"),
     (G, "Çikolata / Şekerleme", r"ZUBER (ELMALI|KAKAO|BAR|FINDIK|YER)"),
     (G, "Bebek Maması", r"^HERO\b|BEBELAC|APTAMIL|BEBE MAMA|KASIK MAMA"),
@@ -118,7 +161,7 @@ KURALLAR = [
     (A, "Cin", r"BOTT?EGA .*GIN|UKIYO .*GIN|STIRLING .*GIN|\bGIN\b.*\d ?CL"),
     (A, "Votka", r"UKIYO .*VODKA|SAUSAGE TREE|\bVODKA\b(?!.*CRUISER)"),
     (A, "Viski", r"LASANTA|GIN 12Y"),
-    (A, "Hazır Kokteyl / RTD / Cider", r"WHI?SKY COLA|VODKA CRUISER|ABSOLUT DRINKS|ABSOLUT COC?K?TAILS|\d+ ?ML.*COLA|COLA.*\d+ ?ML"),
+    (A, "Hazır Kokteyl / RTD / Cider", r"WHI?SKY COLA|VODKA CRUISER|ABSOLUT DRINKS|ABSOLUT COC?K?TAILS|(WHI?SKE?Y|RUM|VODKA|BOURBON|JACK|BEAM|JAMESON|BACARDI|CAPTAIN).*\bCOLA\b|PUNC?H? CLUB|COLADA.*(\d+ ?ML|\d%)"),
     (A, "Likör", r"KOSKENKORVA (LIQ|LIQUE|STRAWBERRY ICE)|SKINOS|VERMOUTH|VERMUT|MARTINI (ROSE|BIANCO|ROSSO)"),
     (A, "Şarap – Roze", r"^(?!.*(MOET|CHANDON|SAMPANYA|ZUBROWKA|TEQ|GIN\b|PROSECCO))(?=.*(WINE|SARAP|PASQUA|GATO|CASTEL|VSPT|SAVALAN|SARAFIN|SEVILEN|SUVLA|ELIXIO|CRICOVA|MATEUS|VERANO|ANDES|CODELLE|BLUE NUN|MONTE)).*(ROSE\b|ROSATO|ROZE|BLUSH)"),
     (A, "Şarap – Kırmızı", r"^(?!.*(BLANC|BIANCO|WHITE|BEYAZ|ROSE\b|ROZE|WHISK|CHOC))(?=.*(\d ?C|WINE|SARAP|PASQUA|GATO|CASTEL|VSPT|SAVALAN|SARAFIN|SEVILEN|SUVLA)).*(MERLOT|GRENACHE|MONTEPULCIANO|CABERNET|CARMENERE|CARMANERE|SHIRAZ|SYRAH|ZINFANDEL|MALBEC|TEMPRANILLO|PETIT VERDOT|BARDOLINO|CHIANTI|PRIMITIVO|NEGROAMARO)"),
@@ -131,7 +174,7 @@ KURALLAR = [
     (G, "Bisküvi / Kraker", r"SHORT ?BREAD|SORT BREAD|MARETTI|CIZIVIC|KRAKER|\bOREO\b(?!.*(PINT|PROTE|DISC))"),
     (G, "Atıştırmalık – Cips", r"CEREZOS|PATOS"),
     (G, "Süt", r"AROMALI SUT|UHT .*SUT|SUT \d+ ?ML|PROTIEN DRINK|PROTEIN DRINK"),
-    (G, "Tereyağı / Margarin", r"ARLA CREAM \d|KREMA"),
+    (G, "Tereyağı / Margarin", r"ARLA CREAM \d|^(?!.*(EKSI|EKŞİ|FINDIK|FISTIK|KAKAO|SUTLU KREMA)).*KREMA(?!LI)"),
     (G, "Dondurma", r"SUPER CORN|CORNETTO|MAGNUM|ALGIDA"),
     (G, "Çikolata / Şekerleme", r"HEIDI|TADELLE|COCOSTAR|BOLCI|\bCIK\b|KARE CIK|HANIMELLER COKO|KINDER"),
     (G, "Ekmek / Unlu Mamul", r"BOREK|BOREG"),

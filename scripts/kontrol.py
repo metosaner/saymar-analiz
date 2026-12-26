@@ -96,7 +96,11 @@ def main():
     try:
         wb = openpyxl.load_workbook(C.CIKTI / "00_ANA_RAPOR.xlsx", data_only=True, read_only=True)
         ws = wb["ANA BOLUMLER - TOPLU"]
-        vals = list(ws.iter_rows(min_row=6, max_row=12, min_col=3, max_col=6, values_only=True))
+        vals = []
+        for v in ws.iter_rows(min_row=6, max_row=40, min_col=3, max_col=6, values_only=True):
+            if v[0] is None:
+                break
+            vals.append(v)
         rows.append(("Excel 00_ANA_RAPOR › ANA BOLUMLER - TOPLU", sum(v[0] or 0 for v in vals), sum(v[1] or 0 for v in vals),
                      sum(v[3] or 0 for v in vals)))
         y = wb["YONETICI OZETI"]

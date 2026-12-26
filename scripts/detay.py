@@ -21,7 +21,7 @@ ICIN = {
     "Gazlı İçecek": [("Şekersiz / Zero", r"ZERO|SEKERSIZ|LIGHT|DIET|SUGAR FREE|MAX"),
                      ("Kola", r"COLA|PEPSI"), ("Tonik / Gazoz / Soda", r"TONIC|TONIK|GAZOZ|SPRITE|7 ?UP|ULUDAG|SCHWEPPES"),
                      ("Meyveli", r"FANTA|PORTAKAL|MANDALINA|LIMON|FRUTTI|SEFTALI|MANGO")],
-    "Enerji İçeceği": [("Şekersiz", r"SUGAR ?FREE|ZERO|ULTRA|SEKERSIZ|SIFIR"), ("Red Bull", r"RED ?BUL"),
+    "Enerji İçeceği": [("İzotonik / Spor", r"IZOTONIK|ISOTONIC|POWERADE|HYDRO|OSHEE|GATORADE|SPORT|MAGNESIUM|RUNNERS|BIKER"), ("Monster", r"MONSTER"),("Şekersiz", r"SUGAR ?FREE|ZERO|ULTRA|SEKERSIZ|SIFIR"), ("Red Bull", r"RED ?BUL"),
                        ("Monster", r"MONSTER"), ("Spor içeceği", r"POWERADE|GATORADE|ISOTONIC|IZOTONIK")],
     "Meyve Suyu & Nektar": [("%100 meyve suyu", r"%100|100%"), ("Nektar / meyveli içecek", r"NEKTAR|NECTAR|MEYVELI|MEYVELIM"),
                             ("Taze sıkım / soğuk zincir", r"FRESH|TAZE|SOGUK")],
@@ -38,6 +38,9 @@ ICIN = {
     "Likör": [("Krema likörü", r"CREAM|BAILEYS|MOLLYS|SHERIDAN|AMARULA|WILD AFRICA|IRISH CR|BRENDAN"),
               ("Bitki / Jäger", r"JAGER|JEGER|JAEGER|ABSENT|UNICUM|AMARO|APEROL|CAMPARI|FERNET|SAMBUCA|OUZO"),
               ("Kahve / Çikolata", r"CAFFE|COFFEE|KAHLUA|CAPPUC|CIOCCOLATO|CHOCOLATE|TIA MARIA|MACCHIATO"),
+              ("Vermut / Aperatif", r"VERMOUTH|VERMUT|MARTINI|CINZANO|APERITIVO|APERATIVO|APERITIF|SPRITZ|LILLET"),
+              ("Portakal / Triple sec", r"COINTREAU|TRIPLE SEC|GRAND MARNIER|CURACAO|ORANGE"),
+              ("Anason / Absent", r"ABSENT|PASTIS|ANIS|OUZO|SAMBUCA"),
               ("Meyveli", r"LIMONC|LEMON|STRAWBERRY|PEACH|MELON|APRICOT|CHERRY|BERRY|BLACKBERRY|MANGO|COCO|BATIDA")],
     "Tekila / Mezcal": [("Premium", r"PATRON|DON JULIO|CLASE AZUL|1800|CASAMIGOS|HERRADURA|KAH\b|AZUL"),
                         ("Blanco / Silver", r"BLANCO|SILVER|PLATA"), ("Reposado / Añejo", r"REPOSAD|ANEJO|GOLD|ORO")],
@@ -49,6 +52,15 @@ ICIN = {
                                     ("Gin & Tonic / Highball", r"TONIC|& ?COLA|COCACOLA|RTD"),
                                     ("Büyük şişe kokteyl", r"1[,.]5 ?L|PUNCH CLUB"), ("Kokteyl kutu / şişe", r".")],
     # ---------------- TÜTÜN ----------------
+    "Viski": [("Aromalı viski", r"FIREBALL|CINNAMON|HONEY|CARAMEL|MACCHIATO|APPLE"),
+              ("Amerikan (Bourbon/Tennessee)", r"BOURBON|JACK|DANIEL|JIM BEAM|BEAM\b|MAKER|WOODFORD|BULLEIT|WILD TURKEY|FOUR ROSES|EVAN WILLIAMS|BUFFALO|KNOB|TENNESSEE|RED STAG|RYE\b|GENTLEMAN"),
+              ("İrlanda", r"IRISH|JAMESON|CONNEMARA|BUSHMILLS|TULLAMORE|IRISHMAN|POWERS|TEELING|REDBREAST|WRITERS|SEXTON|DRUMSHANBO|PADDY|KILBEGGAN|DUBLINER|HARVEST"),
+              ("Japon / Asya", r"KAVALAN|CHITA|KAMIKI|JAPAN|HIBIKI|SUNTORY|NIKKA|YAMAZAKI|HAKUSHU|TOKI|TOGOUCHI|KAKUBIN"),
+              ("Single malt", r"SINGLE ?MALT|\bMALT\b|GLEN(?! TALLOCH| GRANT\b)|MACALLAN|DALMORE|TALISKER|LAGAVULIN|ABERLOUR|BALVENIE|LAPHROAIG|ARDBEG|BOWMORE|"
+               r"HIGHLAND PARK|\bOBAN|CARDHU|TAMNAVULIN|BRUICHLADDICH|SPRINGBANK|AUCHENTOSHAN|TOMATIN|DEANSTON|\bJURA\b|BENRIACH|CAOL ILA|KILCHOMAN|SCAPA|SINGLETON|MORTLACH|MONKEY SHOULDER|BIG PEAT|SCALLY ?WAG|TIMOROUS|BALBLAIR|PULTENEY|[AE]BERFELDY|ARDMORE|SPEY|MORAY"),
+              ("Premium blended (18 yıl+ / Blue)", r"\b(18|21|25|30) ?Y|BLUE LABEL|ROYAL SALUTE|ULTIS|XR\b|GOLD RESERVE|PLATINUM|EXTRA 13|MIZUNARA"),
+              ("Blended Scotch", r"CHIVAS|J\.? ?W|JOHNNIE|WALKER|BALLANTINE|GRANT|FAMOUS GROUSE|GROUSE|DEWAR|CUTTY|J ?& ?B\b|WHITE HORSE|BLACK ?& ?WHITE|TEACHER|"
+               r"BELL'?S|CLAN|LABEL 5|SCOTCH|BLENDED|BLACK RAM|GLEN TALLOCH|PASSPORT|VAT 69|WHYTE|HAIG|BUCHANAN|GOLD BAR|NUCKY|OSA|\bJB\b|DIMPLE|HANKEY|SIR EDWARD|BELL ?S\b|HIGHLAND QUEEN|MUIRHEAD|W&M|WILLIAM PEEL|BALLENTINE|DUKE|WISER|PIKE CREEK")],
     "Sigara": [("Slim / Super slim", r"SLIM|\bSSL\b|\bSS\b|NANO|DEMI"), ("Mentol / Aromalı", r"MENT|AROMA|CAPSUL|CRUSH|MIX|ICE|FRESH|MANGO|CHERRY|VANIL|COFFEE"),
                ("Uzun (100'lük)", r"\b100\b|LONG"), ("Klasik", r".")],
     "Puro / Sigarillo": [("Sigarillo / Mini (paket)", r"MINI|CIG|SIGARILLO|LITTLE|MOODS|DJARUM|PURITO|\b(10|20) ?'?S\b|\d+X\d+"),
@@ -63,7 +75,11 @@ ICIN = {
     "Çikolata / Şekerleme": [("Likörlü / alkollü çikolata", r"LIQU?E?U?RS?|BAILEYS|TRUF+LES|TRFFLES|COCKTAIL|^A\.B |ANTHON BERG|WHISKY|COGNAC|RUM\b|BRANDY"),
                              ("Kutu / hediyelik pralin", r"MERCI|FERRERO|RAFFAELLO|GUYLIAN|SELECTION|GIFT|BOX|PRALIN|T\d{2}\b|CELEBRATIONS|HEROES|ROSES|QUALITY|AFTER EIGHT|TIN\b|MON CHERI|KOOGLES"),
                              ("Jelibon / şeker / sakız", r"HARIBO|JELIBON|JELLY|GUMMY|GUMS|SEKER|CANDY|SAKIZ|\bGUM\b|MENTOS|TIC TAC|LOKUM|SKITTLES|CHUPA|LOLLI|MARSHMALLOW|MARSMELLOW|WERTHER|EWTHERS|FALIM|HALLS|TOFFEE|KARAMEL SEKER|MINT"),
+                             ("Protein bar", r"PROTE?I?I?N|PROTIEN|BATON"),
+                             ("Gofret / Kek / Bisküvili", r"GOFRET|WAFER|\bKEK\b|CAKE|BROWNI|CROISSANT|ROLLINO|SOSBOM|BISKREM|BISKUVI|BISCUIT|COOKIE|DUO\b|CRISP"),
+                             ("Lokum / Geleneksel", r"LOKUM|PISMANIYE|KROKAN|HELVA|AKIDE|CEVIZLI SUCUK|BOLCI|DUBAI"),
                              ("Tablet çikolata", r"TABLET|TONYS|TONY'S|LINDT|RITTER|MILKA|\b(80|90|100|170|180|200|250|270|300) ?G|EXTRAFINO|DARK|BITTER|\d+ ?%"),
+                             ("Draje / Kaplamalı", r"WHOLE (HAZELNUT|ALMOND)|DRAJE|M ?& ?M|SMARTIES|MALTESERS|KAPLAMA|BALLS?\b|BITES|POUCH|DISP"),
                              ("Bar / tekli atıştırmalık", r"KINDER|BUENO|SNICKERS|MARS\b|TWIX|BOUNTY|KIT ?KAT|LION|NUTS?\b|\b\d{2} ?G|\b\d{2} ?GR|BAR\b|WAFER|GOFRET|COKOKREM")],
     "Atıştırmalık – Kuruyemiş": [("Karışık kuruyemiş", r"KARISIK|LUKS|LUX|MIX|SELECTION|KOKTEYL"),
                                  ("Çekirdek", r"CEKIRDEK|AYCEKIRDEG|KABAK CEK"),
@@ -71,10 +87,13 @@ ICIN = {
                                  ("Kuru meyve", r"HURMA|KAYISI|INCIR|UZUM|KURU|DRIED|ERIK|DUT")],
     "Atıştırmalık – Cips": [("Pringles / tüp", r"PRINGLE"), ("Mısır cipsi / Nacho", r"DORITOS|NACHO|CEREZOS|MISIR|TORTILLA|CHEETOS"),
                             ("Patates cipsi", r".")],
-    "Bisküvi / Kraker": [("Kraker / tuzlu", r"KRAKER|CRACKER|TUZLU|GALETA|GRISSINI|RITZ|TUC|CIZI|BRETZEL|PRETZEL|SALTY"),
+    "Bisküvi / Kraker": [("Glutensiz", r"GLUTEN|GLUTENSIZ|SCHAR"),
+                         ("Kraker / tuzlu", r"MARETTI|BRUSCHET|KRAKER|CRACKER|TUZLU|GALETA|GRISSINI|RITZ|TUC|CIZI|BRETZEL|PRETZEL|SALTY"),
                          ("Gofret", r"GOFRET|WAFER|HALLEY|LAVINA|HUESITOS"),
                          ("Kurabiye / Cookie", r"KURABIYE|COOKIE|BISCOF|LOTUS|SHORTB|DANSK|DIGESTIVE|PROBIS"),
-                         ("Kremalı / sandviç bisküvi", r"OREO|KREMALI|SANDVIC|SAND\.|DUBLE|NUTELLA|RULO")],
+                         ("Kremalı / sandviç bisküvi", r"OREO|KREMALI|SANDVIC|SAND\.|DUBLE|NUTELLA|RULO|BURGER|BISKREM"),
+                         ("Kek / Kekli bisküvi", r"\bKEK\b|CAKE|MUFFIN|BROWNI|SOSBOM|PETITO|TOPKEK|DANKEK|POPKEK"),
+                         ("Çikolatalı bisküvi", r"CIK|CHOC|KAKAO|COCOA|PENGUIN|DIGESTIVE")],
     "Peynir": [("Kaşar / Cheddar / Gouda", r"KASAR|CHEDD?AR|CHEDAR|GOUDA|EDAM|EMMENTAL|MAASDAM|GRUYERE"),
                ("Beyaz peynir / Lor / Labne", r"BEYAZ|LOR\b|LABNE|TULUM|FETA|KREM PEYNIR|CREAM CHE|PHILADELPHIA"),
                ("Yumuşak / Küflü (Brie, Camembert, Blue)", r"BRIE|CAMEMBERT|BLUE|GORGONZOLA|ROQUEFORT|MOZZARELLA|MASCARPONE|BURRATA"),
@@ -110,13 +129,16 @@ ICIN = {
     "Kahvaltılık (bal, reçel, zeytin, helva)": [("Zeytin", r"ZEYTIN|OLIVES?"), ("Bal / Reçel / Pekmez", r"\bBAL\b|BALPARMAK|HONEY|RECEL|MARMELAT|PEKMEZ|JAM\b|MACUN"),
                                                 ("Fındık kreması / Tahin / Helva", r"NUTELLA|KREMA|TAHIN|HELVA|COKOKREM|SARELLE|COKONAT|FISTIK EZMESI|PEANUT BUTTER")],
     "Dondurulmuş Gıda": [("Pizza", r"PIZZA|RISTORANTE|MISTA|SPECIAL"), ("Patates / Sebze", r"PATATES|FRIES|SEBZE|BEZELYE|SOGAN HALKA"),
-                         ("Mantı / Hamur işi", r"MANTI|VARENIKI|PELMENI|SIRNIKI|BOREK|GOWONS|TORTELLINI")],
+                         ("Mantı / Hamur işi", r"MANTI|VARENIKI|PELMENI|SIRNIKI|BOREK|GOWONS|TORTELLINI|KHIN|MILFOY|HAMUR|ACMA|POGACA|BOR\b"),
+                         ("Dondurulmuş meyve", r"FRAMBUAZ|VISNE|BOGURTLEN|CILEK|MEYVE|BERRY|MERSIN"),
+                         ("Et / Tavuk / Balık (donuk)", r"KOFTE|NUGGET|BURGER|POUNDER|SCHNITZEL|SHINITZEL|FISH|BALIK|SALMON|COD\b|SAUSAGE|CHICK|TAVUK|KROKET|DONER|KIYMA|KARIDES")],
     "Hazır Yemek / Sandviç": [("Noodle / Hazır çorba", r"INDOM|NOODLE|CORBA|SOUP|BARDAK"), ("Pizza / Lahmacun", r"PIZZA|LAHMACUN|PIZ\b"),
                               ("Sandviç / Wrap", r"SANDV|SANDWICH|WRAP|TOST|ROLL")],
     "Kahvaltılık Gevrek": [("Granola / Müsli / Yulaf", r"GRANOLA|MUSLI|MUESLI|YULAF|OAT"), ("Çocuk gevreği", r"NESQUIK|NESQUIC|CHOCAPIC|TRIX|KIT KAT|CRUNCH|COCO|FROSTIES|FITNESS")],
     "Makarna / Pirinç / Bakliyat / Un": [("Makarna", r"MAKARNA|SPAGET|PENNE|FUSILLI|TAGLIATELLE|FIYONK|BURGU|KALEM|YUKSUK|KELEBEK|ERISTE|PASTA"),
                                          ("Pirinç / Bulgur", r"PIRINC|BALDO|BULGUR|RICE|BASMATI"),
-                                         ("Bakliyat", r"MERCIMEK|NOHUT|FASULYE|BARBUNYA"), ("Un / Maya / Pasta malz.", r"\bUN\b|MAYA|KABARTMA|NISASTA|SEKER|VANILIN|KARBONAT|YUFKA")],
+                                         ("Bakliyat", r"MERCIMEK|NOHUT|FASULYE|BARBUNYA"), ("Şeker", r"TOZ SEKER|KUP SEKER|PUDRA SEKER|ESMER SEKER|SOFT BROWN|SEKER \d|\bSEKER$"),
+                                         ("Un / Maya / Pasta malz.", r"\bUN\b|MAYA|KABARTMA|NISASTA|SEKER|VANILIN|KARBONAT|YUFKA|OETKER|OTKER|PUDING|MIX\b|KAKAO|SANTI|KEK KARISIMI|TARHANA")],
     # ---------------- KİŞİSEL BAKIM ----------------
     "Saç Bakımı": [("Şampuan", r"SAMP|SHAMP"), ("Saç kremi / Maske / Yağ", r"KREM|CREAM|MASKE|MASK|CONDITIONER|SERUM|ELIXIR|OIL|YAG|ARGAN"),
                    ("Şekillendirici (köpük, sprey, wax, jöle)", r"KOPUK|SPREY|SPRAY|WAX|JOLE|GEL\b|TAFT|MOUSSE"),
@@ -162,8 +184,8 @@ _D = {k: [(a, re.compile(r)) for a, r in v] for k, v in ICIN.items()}
 
 
 def detay(anahtar_ad: str, alt: str, eski: str = "") -> str:
-    """eski: Viski/Bira/Şarap için önceki kırılım (menşe, yerli/ithal)."""
-    if eski:
+    """eski: Bira/Şarap için önceki kırılım (menşe, yerli/ithal). Viski artık kendi listesini kullanır."""
+    if eski and alt != "Viski":
         return eski
     for ad, rx in _D.get(alt, []):
         if rx.search(anahtar_ad):

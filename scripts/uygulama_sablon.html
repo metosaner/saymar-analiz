@@ -198,6 +198,13 @@ th.yapis{z-index:3;background:var(--y50)}
 <!--__KUTUPHANE__-->
 </head>
 <body>
+<div id="jsyok" style="font:16px -apple-system,system-ui,sans-serif;background:#0f3d2e;color:#f6f1e4;padding:28px 22px;line-height:1.5">
+  <b style="font-size:20px">SAYMAR paneli açılıyor…</b><br><br>
+  Bu yazı ekranda kalıyorsa dosya bir <b>önizleme</b> ekranında açılmıştır (WhatsApp, iPhone Dosyalar, Claude). Önizleme programı çalıştırmaz, bu yüzden sayfa beyaz kalır.<br><br>
+  <b>iPhone:</b> sağ üstteki Paylaş düğmesi → <b>Safari'de aç</b> (veya Chrome).<br>
+  <b>Android:</b> ⋮ menü → <b>Chrome ile aç</b>.<br>
+  <b>Bilgisayar:</b> dosyayı indirip çift tıklayın (Chrome, Safari veya Edge).
+</div>
 <div class="uyg">
   <nav class="yan" id="yan">
     <div class="logo"><div class="rozet">S</div><div><b>SAYMAR</b><small>Satış ve Satın Alma Paneli</small></div></div>
@@ -666,6 +673,7 @@ function sYardim(){
 /*__EK__*/
 /* ---------- Başlat ---------- */
 Object.assign(window,{urunAc,git,kampanyaAc,pencereKapat,asistanCevap});
+(function(){var j=document.getElementById("jsyok");if(j)j.remove();})();
 window.__T={D,U,ciz,ara,hesapla,varlikCoz:typeof varlikCoz!=="undefined"?varlikCoz:null,kalanMetin:typeof kalanMetin!=="undefined"?kalanMetin:null};
 hesapla(); menuCiz(); ciz(); asistanKur();
 }

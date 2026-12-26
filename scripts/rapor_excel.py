@@ -462,7 +462,7 @@ def ana_rapor(P):
     # 3. ANA BÖLÜMLER – TOPLU
     w = ws["ANA BOLUMLER - TOPLU"]
     w.write(1, 1, "Ana bölümler — toplu sıralama", K.f["baslik"])
-    w.write(2, 1, "7 ana bölümün açılıştan 15 Eylül'e kadarki toplamı. Pay %: mağaza toplamı içindeki pay.", K.f["aciklama"])
+    w.write(2, 1, f"{len(R["ana_toplu"])} ana bölümün açılıştan 15 Eylül'e kadarki toplamı. Pay %: mağaza toplamı içindeki pay.", K.f["aciklama"])
     kols = [k("Ana bölüm", "ana_bolum", "metin", 24)] + metrik_kolonlari() + sira_kolonlari()
     son, harf_ab, a0, a1 = K.tablo(w, 4, 1, R["ana_toplu"], kols, ad="AnaToplu", renk_kolon="Ciro (TL)", dondur=True)
     w.write(son + 1, 1, "TOPLAM", K.f["altbaslik"])
