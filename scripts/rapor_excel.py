@@ -1,4 +1,4 @@
-"""Adım 4: Excel raporları (cikti/00_ANA_RAPOR.xlsx, 01..07 bölüm dosyaları, 08_MAL_ALIM_LISTESI.xlsx)."""
+"""Adım 4: Excel raporları (cikti/00_ANA_RAPOR.xlsx, 01..08 bölüm dosyaları, 09_MAL_ALIM_LISTESI.xlsx)."""
 import pickle
 import sys
 from pathlib import Path
@@ -397,8 +397,10 @@ def bulgular():
     b.append(f"Raporlarda {len(sm):,} üründe en az bir ay alış fiyatı 0 girilmiş; bu satırlarda kâr = ciro görünüyor "
              f"(toplam {sm['sifir_maliyet_ciro'].sum()/1e6:,.2f} mn TL ciro). Kâr rakamları bu kadar şişkin olabilir; KONTROL_RAPORU'na bakın.")
     olu = R["olu_stok"]
-    b.append(f"{len(M):,} farklı üründen {len(olu):,} tanesi ölü/yavaş (8,5 ayda 10 adetten az ya da Temmuz-Eylül'de hiç satış yok). "
-             f"Bunlar SAYMAR'ın ilk alımına girmemeli.")
+    vc = olu["karar"].value_counts()
+    b.append(f"{len(M):,} farklı üründen {len(olu):,} tanesi az satıyor; ama hepsi 'almayın' değil: "
+             + ", ".join(f"{k} {vc.get(k, 0):,}" for k in olu["karar"].drop_duplicates()) +
+             ". Sadece 'Almayın' olanları ilk alımda almayın (AZ SATANLAR sayfası).")
     return b[:10]
 
 
@@ -422,13 +424,13 @@ def ana_rapor(P):
                   f"Para birimi TL. Tüm linkler tıklanabilir.", K.f["aciklama"])
     w.write(4, 1, "BU DOSYADAKİ SAYFALAR", K.f["altbaslik"])
     acik = {"YONETICI OZETI": "Toplamlar, bölüm payları, ayların en çok satanları, en önemli bulgular",
-            "ANA BOLUMLER - TOPLU": "7 ana bölümün sıralaması", "ANA BOLUMLER - AY AY": "Ana bölümler ay ay (ciro + günlük adet)",
+            "ANA BOLUMLER - TOPLU": "8 ana bölümün sıralaması", "ANA BOLUMLER - AY AY": "Ana bölümler ay ay (ciro + günlük adet)",
             "ALT GRUPLAR - TOPLU": "Tüm alt grupların tek tabloda sıralaması",
             "ALT GRUPLAR - AY AY": "Her ay alt grupların en çoktan aza sıralaması",
             "SEZON ISI HARITASI": "Hangi alt grup hangi ay ortalamanın üstünde/altında satıyor",
             "TOP 50 CIRO": "Ciroya göre en iyi 50 ürün", "TOP 50 KAR": "Brüt kâra göre en iyi 50 ürün",
             "TOP 50 ADET": "Adede göre en iyi 50 ürün", "GIZLI KAR URUNLERI": "Az ciro ama yüksek kâr bırakan ürünler",
-            "OLU STOK": "İlk alımda alınmaması gereken ürünler", "ALIS FIYATI DEGISIMLERI": "Alış fiyatı en çok artan/azalan ürünler",
+            "OLU STOK": "Az satan ürünler ve her biri için karar (Premium, Sezonluk, Almayın…)", "ALIS FIYATI DEGISIMLERI": "Alış fiyatı en çok artan/azalan ürünler",
             "FIYAT KONUMLANDIRMA": "Alt grupların fiyat aralığı ve fiyat bandına göre satış",
             "ABC-XYZ": "Stok önceliği (ABC) × talep istikrarı (XYZ) özeti", "YONTEM VE VARSAYIMLAR": "Tanımlar ve varsayımlar"}
     r = 5
@@ -451,8 +453,8 @@ def ana_rapor(P):
         for e in P[ana]["ekstra"]:
             w.write_url(r, 3, f"external:{dosya}#'{e}'!A1", K.f["link"], string=f"(ek) {e}"); r += 1
     r += 1
-    for d, a in (("08_MAL_ALIM_LISTESI.xlsx", "SAYMAR ilk mal alım önerisi"), ("09_KAMPANYA_TAKVIMI.xlsx", "Kampanya takvimi"),
-                 ("09_KAMPANYA_STRATEJISI.md", "Kampanya stratejisi (metin)"), ("kesif_paneli.html", "Sürükle-bırak keşif paneli")):
+    for d, a in (("09_MAL_ALIM_LISTESI.xlsx", "SAYMAR ilk mal alım önerisi"), ("10_KAMPANYA_TAKVIMI.xlsx", "Kampanya takvimi"),
+                 ("10_KAMPANYA_STRATEJISI.md", "Kampanya stratejisi (metin)"), ("kesif_paneli.html", "Sürükle-bırak keşif paneli")):
         w.write_url(r, 1, f"external:{d}", K.f["link_b"], string=f"{d}  —  {a}"); r += 1
     w.write(4, 6, "Ciro (TL)", K.f["ay_baslik"]); w.write(4, 7, "Pay", K.f["ay_baslik"])
     w.set_column(1, 1, 34); w.set_column(2, 2, 5); w.set_column(3, 3, 36); w.set_column(4, 5, 14); w.set_column(6, 7, 14)
@@ -634,11 +636,14 @@ def ana_rapor(P):
 
     # 10. ÖLÜ STOK
     w = ws["OLU STOK"]
-    w.write(1, 1, "Ölü ve yavaş stok — SAYMAR'da ilk alımda almayın ya da en az miktarda alın", K.f["baslik"])
-    w.write(2, 1, f"Ölçüt: 8,5 ayda toplam {C.OLU_STOK_TOPLAM_ADET} adetten az ya da son {C.OLU_STOK_SON_AY_SAYISI} ayda "
-                  f"(Temmuz-15 Eylül) hiç satış yok. Kışın satıp yazın satmayan (sezonluk) ürünler de bu listeye girebilir; 'İlk ay' / 'Son ay' kolonlarına bakın.",
+    w.write(1, 1, "Az satan ürünler — her biri için ne yapmalı?", K.f["baslik"])
+    w.write(2, 1, f"Az satan = 8,5 ayda {C.OLU_STOK_TOPLAM_ADET} adetten az ya da son {C.OLU_STOK_SON_AY_SAYISI} ayda (Temmuz-15 Eylül) satış yok. "
+                  "Bunlar 7 karara ayrıldı: Premium / vitrin (pahalı ama kâr bırakıyor), Rakip bırakmış (satıyordu, rakipte bitti), Yeni ürün, "
+                  "Sezonluk (kış ürünü), Temel ürün (markette olmalı), Fiyat verisi eksik ve Almayın. Sadece 'Almayın' olanları ilk alımda almayın.",
             K.f["aciklama"])
-    kols = ([k("Ana bölüm", "ana_bolum", "metin", 18), k("Alt grup", "alt_grup", "metin", 24), k("Ürün", "urun_adi", "metin", 40),
+    kols = ([k("Karar", "karar", "metin", 16), k("Ne yapmalı", "eylem", "metin", 40),
+             k("Ana bölüm", "ana_bolum", "metin", 18), k("Alt grup", "alt_grup", "metin", 24), k("Tür", "alt_alt_grup", "metin", 22),
+             k("Ürün", "urun_adi", "metin", 40), k("Birim fiyat (TL)", "birim_fiyat", "tl", 11),
              k("Marka", "marka", "metin", 14), k("Adet", "adet", "adet", 8), k("Ciro (TL)", "ciro", "tl", 12),
              k("Brüt Kâr (TL)", "kar", "tl", 12), k("Satıldığı ay", "satildigi_ay", "tam", 7),
              k("Son 3 ay adet", "son3_adet", "adet", 8), k("İlk ay", "ilk_ay", "metin", 10), k("Son ay", "son_ay", "metin", 10),
@@ -747,10 +752,14 @@ def ana_rapor(P):
         ("XYZ", "Ürünün ilk satıldığı aydan Eylül'e kadar aylık günlük ortalama adetlerinin değişim katsayısı (std/ortalama). "
                 "3 aydan az verisi olan ürünler Z sayıldı. Ek olarak mağaza genel sezon endeksine bölünmüş 'trend arındırılmış' XYZ verildi."),
         ("Sezon endeksi", "Alt grubun ay içindeki günlük ortalama adedi / 9 ayın günlük ortalamalarının ortalaması. Ekim-Aralık veride yok."),
-        ("Ölü stok", f"Toplam adet < {C.OLU_STOK_TOPLAM_ADET} ya da son {C.OLU_STOK_SON_AY_SAYISI} ayda (Temmuz-Eylül) satış yok."),
+        ("Az satanlar", f"Toplam adet < {C.OLU_STOK_TOPLAM_ADET} ya da son {C.OLU_STOK_SON_AY_SAYISI} ayda (Temmuz-Eylül) satış yok. Karar sırası: "
+                        f"alış fiyatı 0 payı > %{C.SIFIR_MALIYET_PAY*100:.0f} → Fiyat verisi eksik; çok pahalı ve hâlâ satan alkol/puro/parfüm → Premium; "
+                        f"ilk satışı Temmuz ve sonrası → Yeni ürün; son 3 ayda satış yok ama ≥{C.RAKIP_BIRAKTI_ADET} adet ya da ≥{C.RAKIP_BIRAKTI_AY} ay satmış → Rakip bırakmış; "
+                        f"satışın ≥%80'i Ocak-Mart → Sezonluk; kâr ≥ {C.PREMIUM_KAR:,} TL ya da birim fiyat ≥ {C.PREMIUM_FIYAT:,} TL → Premium; "
+                        "temel ihtiyaç listesindeyse → Temel ürün; kalanlar → Almayın (aynı türde iyi satan bir alternatif yazılır)."),
         ("Mal alım önerisi", f"önerilen aylık adet = sezonun günlük ortalaması × {C.SIPARIS_GUN}; emniyet stoku = günlük ort. × "
                              f"{C.TEDARIK_SURESI_GUN} gün × {C.EMNIYET_KATSAYISI}; ilk alım = (aylık + emniyet) × %{C.ILK_AY_ORANI*100:.0f}. "
-                             "Parametreler 08_MAL_ALIM_LISTESI.xlsx içinde sarı hücrelerden değiştirilebilir."),
+                             "Parametreler 09_MAL_ALIM_LISTESI.xlsx içinde sarı hücrelerden değiştirilebilir."),
         ("Uyarı", "Bu rakamlar rakibin satışıdır. SAYMAR'ın açılış dönemi, konumu ve fiyatı farklı olacağı için ilk ay önerilerin "
                   "yaklaşık %60-70'i ile başlayıp gerçek satışa göre ayarlamak daha güvenlidir."),
     ]
@@ -763,7 +772,7 @@ def ana_rapor(P):
 
 # ---------------------------------------------------------------- mal alım listesi
 def mal_alim():
-    K = Kitap(C.CIKTI / "08_MAL_ALIM_LISTESI.xlsx")
+    K = Kitap(C.CIKTI / "09_MAL_ALIM_LISTESI.xlsx")
     M = R["urun"].copy()
     ac = K.sayfa("ACIKLAMA VE PARAMETRELER", geri=("← 00_ANA_RAPOR", ANA_LINK), tab_renk="#FFC000")
     ab = K.sayfa("A-B URUNLER (ONERI)", geri=("← Açıklama ve parametreler", "internal:'ACIKLAMA VE PARAMETRELER'!A1"))
@@ -881,7 +890,7 @@ def main():
         bolum_dosyasi(ana, P[ana])
         print(P[ana]["dosya"])
     mal_alim()
-    print("08_MAL_ALIM_LISTESI.xlsx")
+    print("09_MAL_ALIM_LISTESI.xlsx")
 
 
 if __name__ == "__main__":

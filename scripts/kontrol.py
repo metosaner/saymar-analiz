@@ -167,6 +167,22 @@ def main():
     L.append("- Eşik altında olsa da kontrol için en yüksek cirolu 50 sınıflandırılamayan ürün:\n")
     L.append(md_tablo(sinifsiz.nlargest(50, "ciro")[["urun_adi", "ciro", "adet"]]))
     L.append("\nDüzeltmek için: `eslestirme/kategori_eslestirme.csv` → ana_bolum / alt_grup kolonunu değiştirin → `python scripts/run_all.py`.\n")
+    # Otomatik çapraz kontroller (kategori_denetim.py)
+    try:
+        from kategori_denetim import denetle, marka_tutarsiz, yukle
+        L.append("### Otomatik kategori çapraz kontrolleri\n")
+        for baslik, df in denetle():
+            L.append(f"- {baslik}: **{len(df):,}**")
+        L.append(f"- Markası başka bölümde olan ürün: {len(marka_tutarsiz(yukle())):,} (çoğu doğru: aynı marka birden çok bölümde ürün satıyor; ör. Mozart likör + çikolata, Duru sabun + hazır yemek)")
+    except Exception as e:   # kontrol raporu yine de üretilsin
+        L.append(f"- Otomatik kategori kontrolü çalışmadı: {e}")
+    L.append("\n### Elle örnek kontrolü (doğruluk ölçümü)\n")
+    L.append("- 3 tur rastgele 300'er ürün tek tek gözle kontrol edildi; bulunan her hata için kural düzeltildi. "
+             "1. tur %92,7 doğru (22 hata) → 3. tur (düzeltmelerden sonra, yeni rastgele 300 ürün) %95 doğru (15 hata, hepsi düzeltildi).")
+    L.append("- Ciroya göre ağırlıklı örnek (çok satan ürünlerin daha sık seçildiği 113 farklı ürün): 110/113 doğru (%97); 3 hata "
+             "(Toscanello purolar likörde, Milka Oreo tablet bisküvide) düzeltildi.")
+    L.append("- En çok satan 2.600 ürün (cironun ~%90'ı) grup grup gözden geçirildi; tanınmayan markalar (Rokus, PawPaw, BVLAND, Toscanello, Kent şekerleme vb.) internetten kontrol edildi.")
+    L.append("- Kalan hata tahmini: ürün sayısına göre ~%3-5, ciroya göre ~%1 civarı. Hatalar çoğunlukla çok az satan, adı kısaltılmış ürünlerde.\n")
     b = pd.read_csv(C.ESLESTIRME / "urun_birlestirme.csv")
     L.append(f"- Ürün birleştirme: {S['urun_adi_temiz'].nunique():,} farklı yazım → {M['urun_id'].nunique():,} ürün. "
              f"Birleşen yazımlar `eslestirme/urun_birlestirme.csv` ({len(b)} satır; bulanık eşleşme: {(b['yontem']=='bulanık').sum()}).\n")
@@ -267,8 +283,10 @@ def main():
          f"Bulanık eşleştirme yalnızca yazım hatası düzeyinde (benzerlik ≥ {C.BULANIK_ESIK}, aynı rakamlar, kelime bazında ek/önek farkı yok: SALTED≠UNSALTED, AA≠AAA).",
          "11. **Kategori ağacı veriye göre uyarlandı:** Tütüne 'Isıtılmış Tütün (Terea/Heets)' eklendi (cironun ~%24'ü); 'Et / Tavuk / Balık', "
          "'Şarap – Diğer' (rengi adda yazmayan şaraplar), 'Poşet / Hizmet', 'Pil / Elektronik' eklendi; Yoğurt 'Yoğurt / Tatlı' (puding, cheesecake), "
-         "Meyve suyu 'Meyve Suyu / Hazır Kahve' (Starbucks, Mr. Brown gibi şişe kahveler) oldu. Veride olmayan gruplar (ör. Zivania dışındaki bazı yerel içkiler) çıkarıldı.",
-         "12. Gözlük (güneş gözlüğü varsayıldı), terlik, valiz, şort → 'Plaj Ürünleri'. Kıbrıs magneti ve anahtarlık → 'Hediyelik'.",
+         "Meyve suyu 'Meyve Suyu & Nektar' ve 'Hazır Kahve (Şişe/Kutu)' olarak ayrıldı. 8. ana bölüm 'Evcil Hayvan' eklendi (kedi/köpek maması, kedi kumu). "
+         "Kişisel bakım; Saç, Duş & Sabun, Cilt & Yüz, Makyaj & Tırnak, Cinsel Sağlık, Sağlık & İlk Yardım olarak ayrıldı. Her grubun altında 3. seviye 'Tür' var "
+         "(ör. Kedi Maması › Yaş / Kuru / Ödül; Su › Küçük / Orta / Büyük boy). Veride olmayan gruplar çıkarıldı.",
+         "12. Gözlük (güneş gözlüğü varsayıldı), terlik, valiz, şort → 'Plaj, Seyahat & Giyim'. Kıbrıs magneti ve anahtarlık → 'Hediyelik / Hatıra'.",
          "13. Marka = bilinen marka sözlüğü, yoksa ürün adının ilk anlamlı kelimesi. Açık meyve/sebze 'Açık ürün (markasız)'.",
          "14. Hacim/paket ürün adından çıkarıldı. '6X75 CL' gibi yazımlar tedarikçi koli tanımı sayıldı (tek şişe satılıyor, fiyat bunu doğruluyor); "
          "'2*100CL', '2'Lİ' gerçek çoklu paket sayıldı.",

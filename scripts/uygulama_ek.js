@@ -93,8 +93,10 @@ function disaVeri() {
       { ad: "Ne yapmalı", kolonlar: [K_("Ürün"), ...V.plan.map(p => K_(p)), K_("Öneri")], satirlar: plan.map(p => [UID.get(p.id).ad, ...p.act, p.txt]) }], pdfYatay: true };
   }
   if (s === "almayin") {
-    let L = filtreli().filter(u => u.olu); if (D.sorgu) L = ara(D.sorgu, L).liste;
-    return { baslik: "Almayın Listesi", aciklama: "Rakipte çok az satan ürünler", tablolar: [{ ad: "Almayın", kolonlar: [K_("Ürün"), K_("Grup"), K_("Toplam adet", "adet"), K_("Ciro", "tl"), K_("Neden")], satirlar: L.map(u => [u.ad, u.alt, toplamA(u, "adet"), toplamA(u, "ciro"), u.olu]) }] };
+    let L = filtreli().filter(u => u.karar && (!D.karar || u.karar === D.karar)); if (D.sorgu) L = ara(D.sorgu, L).liste;
+    L = L.slice().sort((a, b) => V.kararlar.indexOf(a.karar) - V.kararlar.indexOf(b.karar));
+    const ey = k => V.kararEylem[V.kararlar.indexOf(k)] || "";
+    return { baslik: "Az Satanlar - Ne Yapmalı", aciklama: "Rakipte az satan ürünler ve her biri için karar", tablolar: [{ ad: "Az Satanlar", kolonlar: [K_("Ürün"), K_("Karar"), K_("Ne yapmalı"), K_("Grup"), K_("Tür"), K_("Toplam adet", "adet"), K_("Ciro", "tl"), K_("Kâr", "tl"), K_("Neden")], satirlar: L.map(u => [u.ad, u.karar, ey(u.karar), u.alt, u.tur, toplamA(u, "adet"), toplamA(u, "ciro"), toplamA(u, "kar"), u.olu]) }] };
   }
   if (s === "sepet") {
     const S = sepetListe();
@@ -253,7 +255,7 @@ const REHBER = {
   takvim: ["Ay düğmeleriyle ilerleyin; kampanyaya tıklayınca ne yapılacağı açılır.", "<b>Tüm yıl</b> düğmesi bütün kampanyaları tek çizelgede gösterir.", "Tütünde kampanya yapılmaz (yasa)."],
   fiyat: ["Üstten ayı seçin; tabloda o ay için önerilen raf fiyatı görünür.", "<b>Müşteri çeken</b> ürünler rakipten biraz ucuz, <b>Kârlı/turist</b> ürünler yazın biraz pahalı önerildi.", "<b>+</b> düğmesi ürünü sipariş listesine ekler."],
   siparis: ["Kutudaki sayı o ay verilecek sipariş adedidir. Yeşil ▲ artırın, kırmızı ▼ azaltın.", "Artışa bir ay önce, ayın ikinci yarısında başlayın.", "<b>+</b> ile ürünü sipariş listesine ekleyin; listeyi Excel/PDF indirip tedarikçiye gönderin."],
-  almayin: ["Bu ürünler rakipte çok az sattı; ilk alımda almayın.", "Ürüne tıklayıp aylarına bakın: kışın satıp yazın satmayan ürünler de olabilir."],
+  almayin: ["Az satan ürünleri 7 karara ayırdık: Premium/vitrin (pahalı ama kâr bırakıyor, rafta 1 tane), Rakip bırakmış, Yeni ürün, Sezonluk, Temel ürün (markette olmalı), Fiyat verisi eksik ve Almayın.", "Sadece kırmızı \"Almayın\" kartındakileri ilk alımda almayın. Diğerlerinin her birinin yapılacak işi kartta yazıyor."],
   sepet: ["Adetleri değiştirin, not yazın; liste bu cihazda saklanır.", "<b>Excel indir</b> ya da <b>PDF indir</b> ile tedarikçiye gönderin."],
 };
 function rehber(k) { const r = REHBER[k]; if (!r) return "";

@@ -4,7 +4,7 @@
 
 const AY_KOK = ["ocak", "subat", "mart", "nisan", "mayis", "haziran", "temmuz", "agustos", "eylul", "ekim", "kasim", "aralik"];
 const AY_KISA_N = ["oca", "sub", "mar", "nis", "may", "haz", "tem", "agu", "eyl", "eki", "kas", "ara"];
-const DURAK = new Set(("ne kadar kac tane adet adedi satildi satilmis satti sattik sattin satis satisi satislari satislar satmis satiyor satan satilan satildigi satilan " +
+const DURAK = new Set(("karli kazandiran kar kari karlilik marj mi mı miyiz misin midir alalim almali alayim alsak alinir alinmali deger az satanlar ne kadar kac tane adet adedi satildi satilmis satti sattik sattin satis satisi satislari satislar satmis satiyor satan satilan satildigi satilan " +
   "mi mu mı mü misin midir nedir nasil hangi hangisi en cok az fazla iyi kotu yakin yakindaki siradaki sonraki gelecek onumuzdeki ilk " +
   "kampanya kampanyasi kampanyalar kampanyalari indirim promosyon fiyat fiyati fiyatlari fiyatlar kaca kac para tl lira raf olmali olsun " +
   "siparis siparisi siparisler stok alalim almali almaliyiz alayim alim miktar miktari oneri onerisi onerin oner ver goster soyle anlat bana bize bu " +
@@ -22,12 +22,18 @@ const ALT_TAKMA = { viski: "Viski", whisky: "Viski", raki: "Rakı", bira: "Bira"
   biskuvi: "Bisküvi / Kraker", sut: "Süt", yogurt: "Yoğurt / Tatlı", ayran: "Ayran / Kefir", kefir: "Ayran / Kefir", yumurta: "Yumurta",
   sarkuteri: "Şarküteri", sucuk: "Şarküteri", et: "Et / Tavuk / Balık", tavuk: "Et / Tavuk / Balık", tereyagi: "Tereyağı / Margarin",
   makarna: "Makarna / Pirinç / Bakliyat / Un", pirinc: "Makarna / Pirinç / Bakliyat / Un", deterjan: "Çamaşır", camasir: "Çamaşır", bulasik: "Bulaşık",
-  gunes: "Güneş Kremi / Bakım", sampuan: "Şampuan / Duş / Diğer Bakım", deodorant: "Deodorant / Parfüm", parfum: "Deodorant / Parfüm",
-  plaj: "Plaj Ürünleri", terlik: "Plaj Ürünleri", magnet: "Hediyelik / Hatıra", hediyelik: "Hediyelik / Hatıra", pil: "Pil / Elektronik" };
+  gunes: "Güneş Bakımı", sampuan: "Saç Bakımı", dus: "Duş & Sabun", sabun: "Duş & Sabun", krem: "Cilt & Yüz Bakımı", deodorant: "Deodorant & Parfüm", parfum: "Deodorant & Parfüm",
+  plaj: "Plaj, Seyahat & Giyim", terlik: "Plaj, Seyahat & Giyim", magnet: "Hediyelik / Hatıra", hediyelik: "Hediyelik / Hatıra", pil: "Pil / Elektronik",
+  kedi: "Kedi Maması", cat: "Kedi Maması", kopek: "Köpek Maması", dog: "Köpek Maması", kum: "Kedi Kumu & Aksesuar", mama: "Kedi Maması",
+  prezervatif: "Cinsel Sağlık", kondom: "Cinsel Sağlık", sac: "Saç Bakımı", cilt: "Cilt & Yüz Bakımı", makyaj: "Makyaj & Tırnak", ped: "Kadın Hijyeni",
+  bebek: "Bebek Bakımı", bez: "Bebek Bakımı", tiras: "Tıraş & Ağda", dis: "Ağız & Diş Bakımı", macun: "Ağız & Diş Bakımı", sarj: "Pil / Elektronik",
+  sigara: "Sigara", puro: "Puro / Sigarillo", cakmak: "Çakmak / Aksesuar", soda: "Soda / Maden Suyu", kola: "Gazlı İçecek", enerji: "Enerji İçeceği",
+  water: "Su", juice: "Meyve Suyu & Nektar", meyvesuyu: "Meyve Suyu & Nektar", baharat: "Konserve / Sos / Yağ / Baharat", yag: "Konserve / Sos / Yağ / Baharat",
+  dondurulmus: "Dondurulmuş Gıda", recel: "Kahvaltılık (bal, reçel, zeytin, helva)", bal: "Kahvaltılık (bal, reçel, zeytin, helva)", zeytin: "Kahvaltılık (bal, reçel, zeytin, helva)" };
 const ANA_TAKMA = { alkol: "ALKOL", icki: "ALKOL", tutun: "TÜTÜN VE AKSESUAR", gida: "GIDA", yiyecek: "GIDA", icecek: "ALKOLSÜZ İÇECEK", alkolsuz: "ALKOLSÜZ İÇECEK",
-  temizlik: "TEMİZLİK VE EV", kisisel: "KİŞİSEL BAKIM", bakim: "KİŞİSEL BAKIM", tatil: "DİĞER / TATİL" };
+  temizlik: "TEMİZLİK VE EV", kisisel: "KİŞİSEL BAKIM", bakim: "KİŞİSEL BAKIM", tatil: "DİĞER / TATİL", evcil: "EVCİL HAYVAN", hayvan: "EVCİL HAYVAN", pet: "EVCİL HAYVAN" };
 const SAYFA_TAKMA = [["fiyat", "fiyat", "Fiyat Önerileri"], ["siparis", "siparis", "Sipariş Planı"], ["kampanya", "takvim", "Kampanya Takvimi"], ["takvim", "takvim", "Kampanya Takvimi"],
-  ["marka", "markalar", "Markalar"], ["almayin", "almayin", "Almayın Listesi"], ["olu stok", "almayin", "Almayın Listesi"], ["sepet", "sepet", "Sipariş Listesi"], ["liste", "sepet", "Sipariş Listesi"],
+  ["marka", "markalar", "Markalar"], ["almayin", "almayin", "Az Satanlar: Ne Yapmalı?"], ["az satan", "almayin", "Az Satanlar: Ne Yapmalı?"], ["olu stok", "almayin", "Az Satanlar: Ne Yapmalı?"], ["sepet", "sepet", "Sipariş Listesi"], ["liste", "sepet", "Sipariş Listesi"],
   ["en cok", "enler", "En Çok / En Az Satanlar"], ["urun", "urunler", "Ürün Ara ve Satışlar"], ["arama", "urunler", "Ürün Ara ve Satışlar"], ["excel", null, "Excel"], ["pdf", null, "PDF"], ["yardim", "yardim", "Nasıl Kullanılır?"]];
 const MARKA_N = new Map(); V.markalar.forEach(m => { const n = norm(m); if (n.length >= 2 && !MARKA_N.has(n)) MARKA_N.set(n, m); });
 const BAGLAM = { varlik: null };
@@ -49,7 +55,12 @@ function varlikCoz(metin) {
   const t = norm(metin).trim(); if (!t || !/[a-z]{2,}/.test(t)) return null;   // sadece sayı/tek harf: varlık değil
   const kel = t.split(" ");
   const harfli = kel.filter(w => /[a-z]/.test(w));
-  if (harfli.length === 1 && kel.every(w => /[a-z]/.test(w) || /^\d{1,2}$/.test(w)) && ALT_TAKMA[harfli[0]]) return { tur: "alt", deger: ALT_TAKMA[harfli[0]] };
+  const kok = w => ALT_TAKMA[w] ? w : (w.replace(/(deki|daki|teki|taki|nde|nda|de|da|te|ta|nin|nun|in|un|yi|yu|ya|ye|si|su|i|u)$/, "") || w);
+  if (harfli.length === 1 && kel.every(w => /[a-z]/.test(w) || /^\d{1,2}$/.test(w)) && ALT_TAKMA[kok(harfli[0])]) return { tur: "alt", deger: ALT_TAKMA[kok(harfli[0])] };
+  if (harfli.length >= 2 && harfli.length <= 3 && kel.every(w => /[a-z]/.test(w) || /^\d{1,2}$/.test(w))) {   // "kedi maması", "kadın hijyeni" gibi grup adları
+    const es = V.altlar.find(a => { const p = norm(a).split(" "); return harfli.every(w => p.some(x => x.startsWith(w.slice(0, Math.max(3, w.length - 3))))); });
+    if (es && harfli.length >= 2) return { tur: "alt", deger: es };
+  }
   if (kel.length <= 2) {
     const tek = kel.find(w => ALT_TAKMA[w]); const alt = tek && ALT_TAKMA[tek];
     if (alt && kel.length === 1) return { tur: "alt", deger: alt };
@@ -91,7 +102,7 @@ function cSatis(v, aylar) {
   if (v.tur === "urun") {
     const u = v.deger; const grup = U.filter(x => x.alt === u.alt).map(x => ({ x, c: A.reduce((s, m) => s + x.ciro[m], 0) })).sort((a, b) => b.c - a.c);
     h += `<li>${esc(u.alt)} grubunda ciroya göre <b>${grup.findIndex(g => g.x === u) + 1}.</b> sırada (${grup.length} ürün)</li>`;
-    if (u.olu) h += `<li style="color:var(--kiremit)">Az satan ürün: ${esc(u.olu)}</li>`;
+    if (u.karar) h += `<li style="color:var(--kiremit)">Az satan ürün — karar: <b>${esc(u.karar)}</b>. ${esc(u.olu)}</li>`;
   } else {
     const ilk = [...L].map(u => ({ u, c: A.reduce((s, m) => s + u.ciro[m], 0) })).filter(x => x.c > 0).sort((a, b) => b.c - a.c).slice(0, 3);
     h += `<li>${v.tur === "marka" ? "Ürün sayısı" : "Satılan ürün çeşidi"}: <b>${L.filter(u => A.some(m => u.adet[m] > 0)).length}</b></li><li>En çok satanlar: ${ilk.map(x => `<button class="baglanti" data-urun="${esc(x.u.id)}">${esc(baslikHarf(x.u.ad))}</button> (${TL(x.c)})`).join(", ")}</li>`;
@@ -191,8 +202,16 @@ function cGenel(aylar) {
   return `Rakip mağaza — <b>${esc(ayListesiMetni(A))}</b>:<ul><li>Ciro: <b>${TL(t.c)}</b></li><li>Brüt kâr: <b>${TL(t.k)}</b> (kâr oranı ${YUZ(t.k / t.c)})</li><li>Satılan adet: <b>${SAY(t.a)}</b></li><li>En yoğun ay: <b>${AYT[z]}</b> (günde ${TL(ay[z])}); en sakin ay: <b>${AYT[d]}</b> (günde ${TL(ay[d])})</li></ul>${btn("Ana sayfa", "git:anasayfa")}`;
 }
 function cAlmayin(v) {
-  if (v && v.tur === "urun") { const u = v.deger; return u.olu ? `<b>${esc(baslikHarf(u.ad))}</b> almayın listesinde: ${esc(u.olu)}. İlk alımda almayın ya da çok az alın.<br>${btn("Ürünü aç", "urun:" + u.id)}` : `<b>${esc(baslikHarf(u.ad))}</b> almayın listesinde <b>değil</b>; 9 ayda ${SAY(toplamA(u, "adet"))} adet sattı.<br>${btn("Ürünü aç", "urun:" + u.id)}`; }
-  const L = varlikUrunleri(v).filter(u => u.olu); return `${v ? esc(varlikAdi(v)) + " içinde " : ""}almayın listesinde <b>${nf0.format(L.length)}</b> ürün var. Örnekler: ${L.slice(0, 6).map(u => esc(baslikHarf(u.ad))).join(", ")}.<br>${btn("Almayın listesini aç", "git:almayin")}`;
+  const ey = k => V.kararEylem[V.kararlar.indexOf(k)] || "";
+  if (v && v.tur === "urun") { const u = v.deger;
+    if (u.karar) return `<b>${esc(baslikHarf(u.ad))}</b> az satan ürünlerden. Karar: <b>${esc(u.karar)}</b> — ${esc(ey(u.karar))}<br><span style="font-size:12px">${esc(u.olu)}</span><br>${btn("Ürünü aç", "urun:" + u.id)}`;
+    return `<b>${esc(baslikHarf(u.ad))}</b> az satan ürünlerden <b>değil</b>; 9 ayda ${SAY(toplamA(u, "adet"))} adet sattı. Normal alın.<br>${btn("Ürünü aç", "urun:" + u.id)}`; }
+  const L = varlikUrunleri(v).filter(u => u.karar); const say = {};
+  if (v && L.length && L.length <= 6) return `${esc(varlikAdi(v))} içinde az satan ürünler ve kararları:<ul>${L.map(u => `<li><b>${esc(baslikHarf(u.ad))}</b>: <b>${esc(u.karar)}</b> — ${esc(ey(u.karar))} <span style="font-size:12px">(${esc(u.olu)})</span></li>`).join("")}</ul>` +
+    (varlikUrunleri(v).length > L.length ? `Diğer ${nf0.format(varlikUrunleri(v).length - L.length)} ürün normal satıyor.<br>` : "") + btn("Az Satanlar sayfasını aç", "git:almayin"); L.forEach(u => say[u.karar] = (say[u.karar] || 0) + 1);
+  const al = L.filter(u => u.karar === "Almayın");
+  return `${v ? esc(varlikAdi(v)) + " içinde " : ""}az satan <b>${nf0.format(L.length)}</b> ürün var:<ul>${V.kararlar.filter(k => say[k]).map(k => `<li><b>${esc(k)}</b>: ${nf0.format(say[k])} ürün — ${esc(ey(k))}</li>`).join("")}</ul>` +
+    (al.length ? `Almayın örnekleri: ${al.slice(0, 5).map(u => esc(baslikHarf(u.ad))).join(", ")}.<br>` : "") + btn("Az Satanlar sayfasını aç", "git:almayin");
 }
 function cSayfa(q) {
   for (const [k, sayfa, ad] of SAYFA_TAKMA) if (q.includes(k)) {
@@ -225,8 +244,10 @@ function asistanCevap(soruHam) {
   if (/\b(bayram|tatil|ozel gun|paskalya|noel|yilbasi|ramazan)/.test(qq) && !/\bkampanya/.test(qq)) return cOzelGun();
   if (/\b(kampanya|indirim|promosyon)/.test(qq)) return cKampanya(qq, v, aylar);
   if (/\b(fiyat|kaca|kac para|kac tl|kac lira|ne kadara|raf fiyat)/.test(qq)) return cFiyat(v, aylar);
+  const almaSorusu = /\b(alalim mi|almali mi|almali miyiz|alayim mi|alsak mi|alinir mi|alinmali mi|almaya deger|az sat)/.test(qq);
+  if (almaSorusu && v && (v.tur !== "urun" || v.deger.karar)) { const L = v.tur === "urun" ? [v.deger] : varlikUrunleri(v); if (v.tur === "urun" || L.some(u => u.karar)) return cAlmayin(v); }
   if (/\b(siparis|alalim|almali|stok|kac tane al|ne kadar al|artir|azalt)/.test(qq)) return cSiparis(v, aylar);
-  if (/\b(almayin|olu stok|almamali|alinmamali)/.test(qq)) return cAlmayin(v);
+  if (/\b(almayin|olu stok|almamali|alinmamali|az satan|alalim mi|almali miyiz|alayim mi|almali mi)/.test(qq)) return cAlmayin(v);
   if (/\ben (az|kotu|dusuk)\b/.test(qq)) return cEnler(qq, v, aylar, true);
   if (/\ben (cok|fazla|iyi|populer|yuksek|karli|kazandiran)\b|\blider\b|\bilk \d+\b/.test(qq)) return cEnler(qq + (/karli|kazandiran/.test(qq) ? " kar" : ""), v, aylar, false);
   if (/\bhangi ay/.test(qq) && v) return cSatis(v, []);
@@ -245,7 +266,7 @@ const ORNEK = {
   takvim: ["En yakın kampanya ne?", "Mart kampanyaları", "Yaklaşan bayramlar", "Rakı kampanyası var mı?"],
   fiyat: ["Hellim aralıkta kaça satılmalı?", "Chivas 12 fiyatı", "Cemer su 1.5 fiyatı"],
   siparis: ["Ocakta neyin siparişini artıralım?", "Corona kaç tane alalım?", "Haziranda neyi artıralım?"],
-  almayin: ["Almayın listesinde ne var?", "Viskide almayın listesi"],
+  almayin: ["Az satanlarda ne var?", "Clase Azul alalım mı?", "Viskide az satanlar", "Köpek maması alalım mı?"],
   sepet: ["Corona kaç tane alalım?", "Ocakta neyin siparişini artıralım?"],
   yardim: ["Neler sorabilirim?", "Excel nasıl indirilir?"],
 };

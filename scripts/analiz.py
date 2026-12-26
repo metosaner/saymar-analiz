@@ -188,6 +188,69 @@ def urun_master(F, dim):
     return t, ay
 
 
+KARARLAR = ["Fiyat verisi eksik", "Premium / vitrin", "Rakip bırakmış", "Yeni ürün", "Sezonluk", "Temel ürün", "Almayın"]
+KARAR_EYLEM = {
+    "Fiyat verisi eksik": "Kâr ölçülemiyor; alış fiyatını kontrol edin, sonra karar verin.",
+    "Premium / vitrin": "Rafta 1-2 adet tutun; satıldıkça yenileyin.",
+    "Rakip bırakmış": "Talep var; küçük miktarda alın ve tedarikçiyi kontrol edin.",
+    "Yeni ürün": "Yeni geldi; günlük satışına göre normal ya da deneme miktarında alın.",
+    "Sezonluk": "Sadece sezonunda alın.",
+    "Temel ürün": "Müşteri bu ürünü markette arar; rafta 1-2 adet tutun.",
+    "Almayın": "İlk alımda almayın.",
+}
+
+
+def stok_karari(M):
+    """Az satan ürünler (8,5 ayda 10 adetten az ya da Tem-Eyl satışı yok) için tek bir karar + gerekçe."""
+    gun_ay = {a: GUN[a] for a in AY_NO}
+    yavas = M[(M["adet"] < C.OLU_STOK_TOPLAM_ADET) | (M["son3_adet"] <= 0)].copy()
+    iyi = M[~M["urun_id"].isin(yavas["urun_id"])]
+    # aynı alt grup + tür içinde en iyi satan (alternatif öneri)
+    alt_en = {}
+    for (alt, tur), g in iyi.groupby(["alt_grup", "alt_alt_grup"]):
+        b = g.nlargest(1, "adet").iloc[0]; alt_en[(alt, tur)] = (b["urun_adi"], b["adet"])
+    for alt, g in iyi.groupby("alt_grup"):
+        b = g.nlargest(1, "adet").iloc[0]; alt_en.setdefault((alt, None), (b["urun_adi"], b["adet"]))
+    temel = set(C.TEMEL_URUN)
+    ay_no_ad = {v: k for k, v in AY_ADI.items()}
+    kar, neden = [], []
+    for _, u in yavas.iterrows():
+        fiyat = u["ciro"] / u["adet"] if u["adet"] > 0 else 0
+        ilk = ay_no_ad.get(u["ilk_ay"], 0) if isinstance(u["ilk_ay"], str) else 0
+        sm = (u["sifir_maliyet_ciro"] or 0) / u["ciro"] if u["ciro"] > 0 else 0
+        kis = (u["gunluk_kis"] * sum(GUN[a] for a in C.SEZONLAR["kis"])) / u["adet"] if u["adet"] > 0 else 0
+        tur = u.get("alt_alt_grup", "") or ""
+        if sm > C.SIFIR_MALIYET_PAY:
+            k, n = "Fiyat verisi eksik", f"Rakip raporunda alış fiyatı 0 girilmiş; görünen kâr ({u['kar']:,.0f} TL) gerçek değil."
+        elif fiyat >= 3 * C.PREMIUM_FIYAT and u["son3_adet"] > 0 and (u["ana_bolum"] == "ALKOL" or u["alt_grup"] in ("Puro / Sigarillo", "Deodorant & Parfüm")):
+            k, n = "Premium / vitrin", f"Seyrek satıyor ({u['adet']:,.0f} adet) ama tanesi {fiyat:,.0f} TL; toplam {u['kar']:,.0f} TL kâr bıraktı. Rafta 1 tane bulundurun."
+        elif ilk >= 7:
+            gunluk = u["adet"] / max(1, sum(gun_ay[a] for a in AY_NO if a >= ilk))
+            k, n = "Yeni ürün", f"İlk satışı {u['ilk_ay']}; o günden beri günde {gunluk:.2f} adet satıyor. Toplamına bakarak karar vermeyin."
+        elif u["son3_adet"] <= 0 and (u["adet"] >= C.RAKIP_BIRAKTI_ADET or u["satildigi_ay"] >= C.RAKIP_BIRAKTI_AY) and kis < 0.8:
+            k, n = "Rakip bırakmış", f"{u['satildigi_ay']:.0f} ayda {u['adet']:,.0f} adet sattı, son satış {u['son_ay']}. Muhtemelen rakipte stok bitti; talep gerçek."
+        elif u["son3_adet"] <= 0 and kis >= 0.8 and u["adet"] >= 5:
+            k, n = "Sezonluk", f"Satışının %{kis*100:.0f}'i Ocak-Mart'ta; kış ürünü. Kasım-Mart arasında alın."
+        elif u["kar"] >= C.PREMIUM_KAR or (fiyat >= C.PREMIUM_FIYAT and (u["ana_bolum"] == "ALKOL" or u["alt_grup"] in ("Puro / Sigarillo", "Deodorant & Parfüm"))):
+            k, n = "Premium / vitrin", f"Seyrek satıyor ({u['adet']:,.0f} adet) ama tanesi {fiyat:,.0f} TL; toplam {u['kar']:,.0f} TL kâr bıraktı."
+        elif u["alt_grup"] in temel or f"{u['alt_grup']}|{tur}" in temel:
+            ref = alt_en.get((u["alt_grup"], tur)) or alt_en.get((u["alt_grup"], None))
+            if ref and ref[1] >= 30:
+                k, n = "Almayın", f"Temel ürün tipi ama aynı türde çok daha iyi satan var: {ref[0]} ({ref[1]:,.0f} adet). Onu tutun."
+            else:
+                k, n = "Temel ürün", f"Az satıyor ({u['adet']:,.0f} adet) ama müşteri bu tür ürünü markette mutlaka arar."
+        else:
+            ref = alt_en.get((u["alt_grup"], tur)) or alt_en.get((u["alt_grup"], None))
+            alt = f" Bunun yerine: {ref[0]} ({ref[1]:,.0f} adet)." if ref else ""
+            k, n = "Almayın", f"8,5 ayda {u['adet']:,.0f} adet, {u['kar']:,.0f} TL kâr; son 3 ayda {u['son3_adet']:,.0f} adet.{alt}"
+        kar.append(k); neden.append(n)
+    yavas["karar"] = kar; yavas["neden"] = neden
+    yavas["eylem"] = yavas["karar"].map(KARAR_EYLEM)
+    yavas["birim_fiyat"] = (yavas["ciro"] / yavas["adet"].replace(0, np.nan)).round(2)
+    yavas["_s"] = yavas["karar"].map({k: i for i, k in enumerate(KARARLAR)})
+    return yavas.sort_values(["_s", "kar"], ascending=[True, False]).drop(columns="_s")
+
+
 def sezon_endeksi(F, by):
     ay = aylik(F, by)
     p = pivot(ay, by, "gunluk_adet").fillna(0)
@@ -278,15 +341,8 @@ def main():
     R["gizli_kar_aday"] = M[(M["abc_ciro"].isin(["B", "C"])) & (M["marj"] >= M["alt_grup_marj"] * 1.5) &
                             (M["marj"] < C.ASIRI_MARJ) & (M["satildigi_ay"] >= 3) & (M["kar"] > 0) &
                             (M["sifir_maliyet_ciro"].fillna(0) == 0)].sort_values("kar", ascending=False).head(150)
-    # Ölü / yavaş stok
-    olu = M[(M["adet"] < C.OLU_STOK_TOPLAM_ADET) | (M["son3_adet"] <= 0)].copy()
-    olu["neden"] = np.select(
-        [(olu["adet"] < C.OLU_STOK_TOPLAM_ADET) & (olu["son3_adet"] <= 0),
-         olu["adet"] < C.OLU_STOK_TOPLAM_ADET],
-        [f"Toplam < {C.OLU_STOK_TOPLAM_ADET} adet ve son {C.OLU_STOK_SON_AY_SAYISI} ayda satış yok",
-         f"Toplam < {C.OLU_STOK_TOPLAM_ADET} adet"],
-        default=f"Son {C.OLU_STOK_SON_AY_SAYISI} ayda (Tem-Eyl) satış yok")
-    R["olu_stok"] = olu.sort_values(["ana_bolum", "ciro"], ascending=[True, False])
+    # Az satanlar: ne yapmalı? (eski "ölü stok" listesi artık karar + neden içerir)
+    R["olu_stok"] = stok_karari(M)
     # Genel toplamlar
     R["genel"] = {"adet": F["adet"].sum(), "ciro": F["ciro"].sum(), "maliyet": F["maliyet"].sum(),
                   "kar": F["kar"].sum(), "urun_sayisi": M["urun_id"].nunique()}
@@ -294,7 +350,7 @@ def main():
     with open(C.ISLENMIS / "analiz.pkl", "wb") as f:
         pickle.dump(R, f)
     M.to_csv(C.ISLENMIS / "urun_ozet.csv", index=False, encoding="utf-8-sig")
-    print(f"Analiz tamam: {len(M):,} ürün | gizli kâr: {len(R['gizli_kar'])} | ölü/yavaş: {len(olu):,}")
+    print(f"Analiz tamam: {len(M):,} ürün | gizli kâr: {len(R['gizli_kar'])} | az satan: {len(R['olu_stok']):,}")
 
 
 if __name__ == "__main__":

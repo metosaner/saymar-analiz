@@ -28,7 +28,7 @@ GUN_AY = {1: 31, 2: 28, 3: 31, 4: 30, 5: 31, 6: 30, 7: 31, 8: 31, 9: 30, 10: 31,
 ACILIS_KATSAYI = [0.65, 0.65, 0.80, 0.80] + [1.0] * 8   # ilk aylarda rakibin %65'i, sonra %80, sonra %100
 
 TRAFIK_GRUP = {"Su", "Ekmek / Unlu Mamul", "Süt", "Yumurta", "Gazlı İçecek", "Ayran / Kefir", "Buz", "Bira", "Soda / Maden Suyu"}
-TURIST_GRUP = {"Plaj Ürünleri", "Güneş Kremi / Bakım", "Hediyelik / Hatıra", "Dondurma", "Hazır Kokteyl / RTD / Cider",
+TURIST_GRUP = {"Plaj, Seyahat & Giyim", "Güneş Bakımı", "Hediyelik / Hatıra", "Dondurma", "Hazır Kokteyl / RTD / Cider",
                "Pil / Elektronik", "Puro / Sigarillo"}
 ARALIK_ARTIS = {"Köpüklü / Şampanya": 1.6, "Likör": 1.3, "Votka": 1.3, "Çikolata / Şekerleme": 1.25, "Viski": 1.15,
                 "Şarap – Kırmızı": 1.2, "Şarap – Beyaz": 1.1, "Şarap – Diğer": 1.1}
@@ -137,7 +137,8 @@ def fiyat_onerileri(R, se12, enf, enf_genel, aktif):
 
 def siparis_plani(R, se12, n=100):
     M = R["urun"]; A = R["ay_urun"]
-    olu = set(R["olu_stok"]["urun_id"])
+    o = R["olu_stok"]
+    olu = set(o[o["karar"].isin(["Almayın", "Fiyat verisi eksik"])]["urun_id"])
     aday = M[(~M["urun_id"].isin(olu)) & (M["satildigi_ay"] >= 7) & (M["abc_ciro"].isin(["A", "B"])) & (M["kar"] > 0) & (M["alt_grup"] != "Poşet / Hizmet")]
     aday = aday.sort_values("kar", ascending=False)
     secim, grup_say, tutun = [], {}, 0
@@ -230,8 +231,8 @@ def kampanyalar(R):
        "Bayram ziyaretleri şeker/çikolata talebi yaratır; Türkiye'den bayram turisti gelir.", "Bayram sonrası alkol hızla döner.", "Orta")
     ek("2027-03-15", "2027-03-28", "Batı Paskalyası (28 Mart 2027) + İngiltere tatili", f"{b('Rakı',2)}, {b('Hellim',2)}, {b('Viski',1)}, çikolata yumurta", "Rakı + hellim bundle; misafir sepeti",
        f"2026'da Paskalya ayında sıçrama: rakı {e('Rakı',4):.2f}, hellim {e('Hellim',4):.2f}, cin {e('Cin',4):.2f}.", "Rakıda %5-8'den fazla indirim yok.", "Yüksek")
-    ek("2027-04-15", "2027-04-30", "Sezon öncesi güneş kremi", f"{b('Güneş Kremi / Bakım',2)}, plaj ürünleri", "Güneş kreminde 2. üründe %20",
-       f"Güneş kremi endeksi Nisan {e('Güneş Kremi / Bakım',4):.2f} → Haziran {e('Güneş Kremi / Bakım',6):.2f} → Ağustos {e('Güneş Kremi / Bakım',8):.2f}.", "Marj ~%46, erken indirim kârı az etkiler.", "Orta")
+    ek("2027-04-15", "2027-04-30", "Sezon öncesi güneş kremi", f"{b('Güneş Bakımı',2)}, plaj ürünleri", "Güneş kreminde 2. üründe %20",
+       f"Güneş kremi endeksi Nisan {e('Güneş Bakımı',4):.2f} → Haziran {e('Güneş Bakımı',6):.2f} → Ağustos {e('Güneş Bakımı',8):.2f}.", "Marj ~%46, erken indirim kârı az etkiler.", "Orta")
     ek("2027-04-20", "2027-05-02", "Ortodoks Paskalyası (2 Mayıs 2027) + 1 Mayıs", f"{b('Rakı',1)}, şarap, kırmızı yumurta, {b('Peynir',1)}", "Paskalya sofrası bundle",
        "Rus/Ukraynalı ve Rum ziyaretçiler için önemli bayram.", "Kısa süreli talep.", "Orta")
     ek("2027-05-03", "2027-05-12", "9 Mayıs Zafer Günü + mangal sezonu", f"{b('Bira',2)}, votka, şarküteri, kömür", "Mangal paketi: bira + sucuk + kömür",
@@ -240,8 +241,8 @@ def kampanyalar(R):
        "Bayram tatili Türkiye'den kısa süreli turist getirir.", "Stok fazlası yapmayın.", "Orta")
     ek("2027-06-01", "2027-06-20", "Yaz sezonu açılışı", f"{b('Su',2)}, {b('Bira',2)}, {b('Dondurma',2)}", "Su ve birada multibuy; dondurmayı kasa önüne koyun",
        f"Su endeksi Mayıs {e('Su',5):.2f} → Temmuz {e('Su',7):.2f}; dondurma Haziran {e('Dondurma',6):.2f} → Temmuz {e('Dondurma',7):.2f}.", "Suda marj kaybı küçük.", "Yüksek")
-    ek("2027-07-01", "2027-07-31", "Zirve sezon – plaj paketi", f"Su + {b('Atıştırmalık – Cips',1)} + {b('Güneş Kremi / Bakım',1)}", "Trafik ürününde %5 indirim, kâr ürününü bundle ile satın",
-       f"Temmuz cips endeksi {e('Atıştırmalık – Cips',7):.2f}, plaj ürünleri {e('Plaj Ürünleri',7):.2f}.", "Zirvede derin indirim yok; emniyet stoku yüksek.", "Yüksek")
+    ek("2027-07-01", "2027-07-31", "Zirve sezon – plaj paketi", f"Su + {b('Atıştırmalık – Cips',1)} + {b('Güneş Bakımı',1)}", "Trafik ürününde %5 indirim, kâr ürününü bundle ile satın",
+       f"Temmuz cips endeksi {e('Atıştırmalık – Cips',7):.2f}, plaj ürünleri {e('Plaj, Seyahat & Giyim',7):.2f}.", "Zirvede derin indirim yok; emniyet stoku yüksek.", "Yüksek")
     ek("2027-08-01", "2027-08-31", "En yüksek ay – içki eşleşmeleri", f"{b('Cin',2)} + tonik + buz, {b('Viski',2)} + buz", "Cin + tonik + buz; viski + buz bundle (tam fiyat)",
        f"Ağustos likör endeksi {e('Likör',8):.2f}, cin {e('Cin',8):.2f}.", "Stok devir hızı için; marj için değil.", "Yüksek")
     ek("2027-09-10", "2027-09-30", "Sezon sonu – çiftler / emekliler", f"Beyaz şarap, köpüklü", "Seçili şaraplarda 3 al 2 öde",
@@ -265,7 +266,8 @@ def main():
     M = R["urun"].copy(); A = R["ay_urun"]
     se12 = sezon_endeksi_12(R)
     enf, enf_genel = enflasyon(R)
-    olu = set(R["olu_stok"]["urun_id"])
+    o = R["olu_stok"]
+    olu = set(o[o["karar"].isin(["Almayın", "Fiyat verisi eksik"])]["urun_id"])
     aktif = set(M[(~M["urun_id"].isin(olu)) & (M["adet"] >= 10)]["urun_id"])
     fiyat = fiyat_onerileri(R, se12, enf, enf_genel, aktif)
     plan = siparis_plani(R, se12)
@@ -279,7 +281,10 @@ def main():
           for k in ("adet", "ciro", "kar", "maliyet")}
     M = M.sort_values("ciro", ascending=False)
     urunler = []
-    olu_neden = R["olu_stok"].set_index("urun_id")["neden"].to_dict()
+    oi = R["olu_stok"].set_index("urun_id")
+    olu_neden = oi["neden"].to_dict(); olu_karar = oi["karar"].to_dict()
+    from analiz import KARARLAR, KARAR_EYLEM
+    kararlar = list(KARARLAR); ki = {k: i for i, k in enumerate(kararlar)}
     for _, u in M.iterrows():
         uid = u["urun_id"]
         ad = [r2(x, 2) or 0 for x in pv["adet"].loc[uid].fillna(0).values]
@@ -287,11 +292,13 @@ def main():
         ka = [r2(x, 0) or 0 for x in pv["kar"].loc[uid].fillna(0).values]
         ma = [r2(x, 0) or 0 for x in pv["maliyet"].loc[uid].fillna(0).values]
         urunler.append([uid, u["urun_adi"], mi[u["marka"]], ai[u["ana_bolum"]], li[u["alt_grup"]], u["hacim_gramaj"] or "",
-                        u["abc_ciro"], u["xyz_duz"], ad, ci, ka, ma, olu_neden.get(uid, "")])
+                        u["abc_ciro"], u["xyz_duz"], ad, ci, ka, ma, olu_neden.get(uid, ""),
+                        ki.get(olu_karar.get(uid), -1), u.get("alt_alt_grup") or ""])
     gen = R["genel_ay"].sort_values("ay_no")
     veri = {
         "aylar": AY_KISA, "aylarTam": AY_TAM[:9], "gun": [R["GUN"][a] for a in range(1, 10)],
-        "plan": PLAN_AD, "markalar": markalar, "analar": analar, "altlar": altlar, "urunler": urunler,
+        "plan": PLAN_AD, "kararlar": kararlar, "kararEylem": [KARAR_EYLEM.get(k, "") for k in kararlar],
+        "markalar": markalar, "analar": analar, "altlar": altlar, "urunler": urunler,
         "fiyat": fiyat, "siparis": plan, "enflasyon": {k: r2(v * 100, 2) for k, v in enf.items()},
         "acilis": ACILIS_KATSAYI,
         "sezon": {f"{a}|{b}": [r2(x, 2) for x in v] for (a, b), v in se12.items()},

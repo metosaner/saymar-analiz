@@ -38,7 +38,7 @@ SIPARIS_GUN = 30             # Aylık öneri = günlük ortalama x 30
 # Sezonlar: öneri hangi ayların günlük ortalamasından hesaplansın?
 # Veride Ekim-Aralık yok. Aralık/Ocak/Şubat açılışı için en yakın veri "kis" (Ocak-Mart).
 SEZONLAR = {"kis": [1, 2, 3], "bahar": [4, 5], "yaz": [6, 7, 8, 9]}
-VARSAYILAN_SEZON = "kis"   # 08_MAL_ALIM_LISTESI.xlsx içinde açılır listeden değiştirilebilir
+VARSAYILAN_SEZON = "kis"   # 09_MAL_ALIM_LISTESI.xlsx içinde açılır listeden değiştirilebilir
 
 # ABC / XYZ eşikleri
 ABC_A = 0.80
@@ -49,6 +49,21 @@ XYZ_Y = 0.50
 # Ölü / yavaş stok
 OLU_STOK_TOPLAM_ADET = 10      # 8,5 ayda bu adetten az satanlar
 OLU_STOK_SON_AY_SAYISI = 3     # son 3 ayda (Tem, Ağu, Eyl) hiç satmayanlar
+# "Az Satanlar: Ne Yapmalı?" karar eşikleri (yalnızca para değil: temel ürün, sezon, yeni ürün de dikkate alınır)
+PREMIUM_KAR = 5000             # toplam kârı bu TL'den fazla olan az satan ürün -> rafta 1-2 adet tutulur
+PREMIUM_FIYAT = 1500           # birim satış fiyatı bu TL'den yüksek alkol / puro / parfüm -> vitrin ürünü
+RAKIP_BIRAKTI_ADET = 30        # en az bu kadar satıp sonra duran ürün -> "rakip bırakmış, talep var"
+RAKIP_BIRAKTI_AY = 4           # ya da en az bu kadar ay satmış olan
+SIFIR_MALIYET_PAY = 0.5        # cirosunun yarısından fazlası alış fiyatı 0 girilmiş satırlardan gelen ürün
+# Rafta mutlaka bulunması gereken ürün tipleri (alt grup ya da "alt grup|tür")
+TEMEL_URUN = ["Kedi Maması", "Köpek Maması", "Kedi Kumu & Aksesuar", "Sağlık & İlk Yardım", "Kadın Hijyeni",
+              "Bebek Bakımı|Bebek bezi", "Bebek Bakımı|Islak mendil", "Cinsel Sağlık|Prezervatif", "Ağız & Diş Bakımı",
+              "Pil / Elektronik|Pil", "Pil / Elektronik|Şarj kablosu / Adaptör", "Çakmak / Aksesuar|Çakmak",
+              "Kâğıt Ürünler / Folyo|Tuvalet kağıdı", "Kâğıt Ürünler / Folyo|Kağıt havlu / Peçete", "Çöp Poşeti",
+              "Güneş Bakımı|Güneş kremi / sprey (SPF)", "Güneş Bakımı|Sinek kovucu", "Böcek İlacı", "Bulaşık", "Çamaşır",
+              "Makarna / Pirinç / Bakliyat / Un|Un / Maya / Pasta malz.", "Konserve / Sos / Yağ / Baharat|Baharat / Tuz",
+              "Konserve / Sos / Yağ / Baharat|Sıvı yağ / Zeytinyağı", "Süt", "Yumurta", "Ekmek / Unlu Mamul|Ekmek / Tost ekmeği",
+              "Tıraş & Ağda|Tıraş bıçağı", "Deodorant & Parfüm|Deodorant / Roll-on", "Saç Bakımı|Şampuan", "Duş & Sabun", "Buz", "Su"]
 
 # Bulanık ürün adı eşleştirme eşiği (0-100)
 BULANIK_ESIK = 94
@@ -61,7 +76,8 @@ ANA_BOLUMLER = [
     ("TÜTÜN VE AKSESUAR", "02_TUTUN.xlsx"),
     ("ALKOLSÜZ İÇECEK", "03_ALKOLSUZ_ICECEK.xlsx"),
     ("GIDA", "04_GIDA.xlsx"),
-    ("TEMİZLİK VE EV", "05_TEMIZLIK_EV.xlsx"),
-    ("KİŞİSEL BAKIM", "06_KISISEL_BAKIM.xlsx"),
-    ("DİĞER / TATİL", "07_DIGER.xlsx"),
+    ("EVCİL HAYVAN", "05_EVCIL_HAYVAN.xlsx"),
+    ("TEMİZLİK VE EV", "06_TEMIZLIK_EV.xlsx"),
+    ("KİŞİSEL BAKIM", "07_KISISEL_BAKIM.xlsx"),
+    ("DİĞER / TATİL", "08_DIGER.xlsx"),
 ]

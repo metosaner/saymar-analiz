@@ -18,10 +18,11 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config as C
+from detay import detay
 from kurallar import MARKALAR, GENEL_KELIMELER, anahtar, hacim_cikar, paket_cikar, siniflandir
 
 SINIFSIZ = ("DİĞER / TATİL", "Sınıflandırılamayan")
-_MARKA_RX = [(re.compile(r), m) for r, m in MARKALAR]
+_MARKA_RX = [(re.compile(r if r.startswith("^") else r"\b(?:" + r + ")"), m) for r, m in MARKALAR]
 
 # ---- Türkçe büyük/küçük harf ----
 def tr_title(s: str) -> str:
@@ -130,8 +131,11 @@ def otomatik(urunler: pd.DataFrame) -> pd.DataFrame:
             if c[1] / len(g) >= 0.6:
                 cogunluk[ilk] = c[0]
     eksik = s["ana_bolum"].isna()
+    gram_hacimsiz = lambda ad: bool(re.search(r"\d ?(GR|G|KG)\b", anahtar(ad))) and not re.search(r"\d ?(CL|ML|LT|L)\b", anahtar(ad))
     for i in s[eksik].index:
         ilk = s.at[i, "ilk"]
+        if ilk in cogunluk and cogunluk[ilk][0] == "ALKOL" and gram_hacimsiz(s.at[i, "urun_adi"]):
+            continue          # gramla satılan ürün çoğunluk yoluyla alkole atanmaz
         if ilk in cogunluk:
             s.at[i, "ana_bolum"], s.at[i, "alt_grup"] = cogunluk[ilk]
             s.at[i, "guven"] = "dusuk"
@@ -214,7 +218,7 @@ def main():
     oto["hacim_birim"] = [x[2] or "" for x in h]
     oto["paket"] = oto["urun_adi"].map(lambda x: paket_cikar(anahtar(x)))
     oto["ambalaj"] = [ambalaj(a, b) for a, b in zip(oto["urun_adi"], oto["alt_grup"])]
-    oto["alt_alt_grup"] = [alt_alt_grup(a, b, c) for a, b, c in zip(oto["urun_adi"], oto["ana_bolum"], oto["alt_grup"])]
+    oto["alt_alt_grup"] = [detay(anahtar(a), c, alt_alt_grup(a, b, c)) for a, b, c in zip(oto["urun_adi"], oto["ana_bolum"], oto["alt_grup"])]
     oto["hacim_sinifi"] = [hacim_sinifi(v) if b == "ml" else "Belirsiz" for v, b in zip(oto["hacim_ml_g"], oto["hacim_birim"])]
 
     oto = oto.sort_values("toplam_ciro", ascending=False)

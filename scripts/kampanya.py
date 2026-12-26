@@ -1,4 +1,4 @@
-"""Adım 6: Kampanya stratejisi -> cikti/09_KAMPANYA_STRATEJISI.md ve cikti/09_KAMPANYA_TAKVIMI.xlsx
+"""Adım 6: Kampanya stratejisi -> cikti/10_KAMPANYA_STRATEJISI.md ve cikti/10_KAMPANYA_TAKVIMI.xlsx
 
 Veriden gelen bilgi (sezon endeksi, trafik/kâr ürünleri, somut ürün adları) her çalıştırmada yeniden hesaplanır.
 Dış araştırma (takvim, mevzuat, iklim) aşağıdaki sabitlerde tutulur ve kaynak listesi md dosyasının sonundadır.
@@ -126,9 +126,9 @@ def satirlar(R):
     ekle("Nisan", "1-2. hafta", "İki Paskalya + İngiltere Paskalya tatili + 23 Nisan", f"Viski ({b('Viski',2)}), cin, bira, şarap, çikolata",
          "Hafta sonu 'misafir sepeti': içki + atıştırmalık bundle",
          f"Veride Nisan viski endeksi {e('Viski',4):.2f}, cin {e('Cin',4):.2f}; ilk sezon açılış dalgası.", "Talep zaten yüksek: indirim yerine bundle.", "Yüksek")
-    ekle("Nisan", "4. hafta", "Sezon öncesi (Mayıs-Haziran'a hazırlık)", f"Güneş kremi ({b('Güneş Kremi / Bakım',2)}), plaj ürünleri, su",
+    ekle("Nisan", "4. hafta", "Sezon öncesi (Mayıs-Haziran'a hazırlık)", f"Güneş kremi ({b('Güneş Bakımı',2)}), plaj ürünleri, su",
          "Erken sezon fiyatı: güneş kreminde 2. üründe %20",
-         f"Güneş kremi endeksi Nisan {e('Güneş Kremi / Bakım',4):.2f} → Haziran {e('Güneş Kremi / Bakım',6):.2f} → Ağustos {e('Güneş Kremi / Bakım',8):.2f}. "
+         f"Güneş kremi endeksi Nisan {e('Güneş Bakımı',4):.2f} → Haziran {e('Güneş Bakımı',6):.2f} → Ağustos {e('Güneş Bakımı',8):.2f}. "
          "Zirveden önce müşteriyi SAYMAR'a alıştırın.", "Güneş kreminde marj ~%46; erken indirim kârı az etkiler.", "Orta")
     ekle("Mayıs", "1-2. hafta", "1 Mayıs, 9 Mayıs Zafer Günü (Rus sakinler), 19 Mayıs", f"Votka, bira ({b('Bira',2)}), mangal ürünleri, şarküteri",
          "Mangal paketi: bira + sucuk/şarküteri + kömür; bira multipack fiyatı",
@@ -144,7 +144,7 @@ def satirlar(R):
     ekle("Temmuz", "Tüm ay", "Zirve sezon + 20 Temmuz + İngiltere yaz tatili (~22 Temmuz)",
          f"Trafik: su, bira, buz, ekmek. Kâr: cips ({b('Atıştırmalık – Cips',2)}), plaj ürünleri, güneş kremi",
          "Trafik ürününde hafif indirim (%5), kâr ürününü bundle ile sat: 'Plaj paketi' (su + cips + güneş kremi)",
-         f"Veride cips Temmuz endeksi {e('Atıştırmalık – Cips',7):.2f}, plaj ürünleri {e('Plaj Ürünleri',7):.2f}, RTD {e('Hazır Kokteyl / RTD / Cider',7):.2f}.",
+         f"Veride cips Temmuz endeksi {e('Atıştırmalık – Cips',7):.2f}, plaj ürünleri {e('Plaj, Seyahat & Giyim',7):.2f}, RTD {e('Hazır Kokteyl / RTD / Cider',7):.2f}.",
          "Zirvede derin indirim yok; stok tükenmesi en büyük risk (emniyet stoku yüksek tutulmalı).", "Yüksek")
     ekle("Ağustos", "Tüm ay", "En yüksek ay + 1 Ağustos + 24 Ağustos Ukrayna Bağımsızlık Günü",
          f"Viski ({b('Viski',2)}), cin, likör ({b('Likör',2)}), peynir, meyve",
@@ -205,8 +205,8 @@ def md_yaz(R, df, trafik, kar):
     L.append("## 3. Veriden çıkarımlar [veri]\n")
     L.append("### 3.1 Sezon endeksi (1,00 = ortalama ay) — seçili alt gruplar\n")
     se = R["sezon_alt"].reset_index()
-    sec = ["Rakı", "Viski", "Bira", "Likör", "Köpüklü / Şampanya", "Şarap – Kırmızı", "Su", "Dondurma", "Güneş Kremi / Bakım",
-           "Plaj Ürünleri", "Hellim", "Atıştırmalık – Cips", "Çikolata / Şekerleme", "Çay"]
+    sec = ["Rakı", "Viski", "Bira", "Likör", "Köpüklü / Şampanya", "Şarap – Kırmızı", "Su", "Dondurma", "Güneş Bakımı",
+           "Plaj, Seyahat & Giyim", "Hellim", "Atıştırmalık – Cips", "Çikolata / Şekerleme", "Çay"]
     L.append("| Alt grup | " + " | ".join(["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl*"]) + " |")
     L.append("|---" * 10 + "|")
     for a in sec:
@@ -224,7 +224,7 @@ def md_yaz(R, df, trafik, kar):
              "Batı (5 Nisan) ve Ortodoks (12 Nisan) Paskalyası, İngiltere Paskalya tatili ve 23 Nisan.")
     L.append(f"- **Şubat'ta kırmızı şarap** {endeks(R,'Şarap – Kırmızı',2):.2f} (Ocak {endeks(R,'Şarap – Kırmızı',1):.2f}): Sevgililer Günü.")
     L.append(f"- **Yaz ürünleri kışın neredeyse sıfır:** dondurma Ocak {endeks(R,'Dondurma',1):.2f} / Ağustos {endeks(R,'Dondurma',8):.2f}; "
-             f"güneş kremi Ocak {endeks(R,'Güneş Kremi / Bakım',1):.2f} / Ağustos {endeks(R,'Güneş Kremi / Bakım',8):.2f}. Bu ürünlerde kışın raf açmayın.")
+             f"güneş kremi Ocak {endeks(R,'Güneş Bakımı',1):.2f} / Ağustos {endeks(R,'Güneş Bakımı',8):.2f}. Bu ürünlerde kışın raf açmayın.")
     L.append(f"- **Kurban Bayramı (27-30 Mayıs):** Mayıs endeksleri belirgin bir sıçrama göstermiyor (rakı {endeks(R,'Rakı',5):.2f}); bayram etkisi sınırlı.\n")
     L.append("### 3.2 Trafik ürünleri (yüksek adet, ortalamanın altında marj) — kampanya yapılırsa müşteri çeker\n")
     L.append("| Ürün | Alt grup | Adet | Marj |"); L.append("|---|---|---|---|")
@@ -241,7 +241,7 @@ def md_yaz(R, df, trafik, kar):
     L.append(f"- Viski + buz: {en_iyi(M,'Viski',2)} + {en_iyi(M,'Buz',1)}")
     L.append(f"- Cin + tonik + buz: {en_iyi(M,'Cin',2)} + {en_iyi(M,'Soda / Maden Suyu',2)}")
     L.append(f"- Köpüklü + çikolata kutusu: {en_iyi(M,'Köpüklü / Şampanya',2)} + {en_iyi(M,'Çikolata / Şekerleme',2)}")
-    L.append(f"- Plaj paketi: su + güneş kremi + cips: {en_iyi(M,'Su',1)} + {en_iyi(M,'Güneş Kremi / Bakım',1)} + {en_iyi(M,'Atıştırmalık – Cips',1)}\n")
+    L.append(f"- Plaj paketi: su + güneş kremi + cips: {en_iyi(M,'Su',1)} + {en_iyi(M,'Güneş Bakımı',1)} + {en_iyi(M,'Atıştırmalık – Cips',1)}\n")
     L.append("## 4. Ay ay kampanya takvimi\n")
     for ay in AYLAR_TAM:
         s = df[df["Ay"] == ay]
@@ -258,20 +258,20 @@ def md_yaz(R, df, trafik, kar):
     L.append("## 5. Kampanya yapılmayacaklar\n")
     L.append("- **Tütün ürünleri** (Terea, sigara, puro, sarma tütün, IQOS cihazları): hiçbir indirim, bundle, hediye, teşhir kampanyası yok (KKTC 44/2008).")
     L.append("- **Zirvedeki kâr ürünleri:** Temmuz-Ağustos'ta viski, cin, likörde derin indirim yok; talep zaten yüksek.")
-    L.append("- **Ölü/yavaş stok** (00_ANA_RAPOR → OLU STOK): kampanyayla eritmek yerine baştan almayın.\n")
+    L.append("- **Az satanlar** (00_ANA_RAPOR → OLU STOK): sadece 'Almayın' kararlı olanları baştan almayın; 'Premium / vitrin' ve 'Temel ürün' olanlar rafta 1-2 adet bulunsun.\n")
     L.append("## Kaynaklar\n")
     for t, u in KAYNAKLAR:
         L.append(f"- {t}: {u}")
     L.append("\nVeri kaynakları: `ham_veri/` (rakip satış raporları) → `cikti/00_ANA_RAPOR.xlsx` (SEZON ISI HARITASI, TOP 50 sayfaları).")
-    (C.CIKTI / "09_KAMPANYA_STRATEJISI.md").write_text("\n".join(L), encoding="utf-8")
+    (C.CIKTI / "10_KAMPANYA_STRATEJISI.md").write_text("\n".join(L), encoding="utf-8")
 
 
 def xlsx_yaz(df):
-    K = Kitap(C.CIKTI / "09_KAMPANYA_TAKVIMI.xlsx")
+    K = Kitap(C.CIKTI / "10_KAMPANYA_TAKVIMI.xlsx")
     ws = K.sayfa("KAMPANYA TAKVIMI", geri=("← 00_ANA_RAPOR", "external:00_ANA_RAPOR.xlsx#'ICINDEKILER'!A1"))
     ws.write(1, 1, "SAYMAR — Kampanya takvimi (Ocak–Aralık)", K.f["baslik"])
     ws.write(2, 1, "Ekim–Aralık satırları veride olmadığı için yalnızca araştırmaya dayanır ('Dayanak' kolonu). Tütün ürünleri kampanyalara dahil değildir (KKTC 44/2008). "
-                   "Ayrıntı ve kaynaklar: 09_KAMPANYA_STRATEJISI.md", K.f["aciklama"])
+                   "Ayrıntı ve kaynaklar: 10_KAMPANYA_STRATEJISI.md", K.f["aciklama"])
     from rapor_excel import k
     kols = [k("Ay", "Ay", "metin", 9), k("Hafta", "Hafta", "metin", 14), k("Etkinlik", "Etkinlik", "metin_wrap", 34),
             k("Ürün/Grup", "Ürün/Grup", "metin_wrap", 42), k("Kampanya tipi", "Kampanya tipi", "metin_wrap", 36),
@@ -300,7 +300,7 @@ def main():
     trafik, kar = trafik_kar(R)
     md_yaz(R, df, trafik, kar)
     xlsx_yaz(df)
-    print(f"Kampanya: {len(df)} öneri -> 09_KAMPANYA_STRATEJISI.md, 09_KAMPANYA_TAKVIMI.xlsx")
+    print(f"Kampanya: {len(df)} öneri -> 10_KAMPANYA_STRATEJISI.md, 10_KAMPANYA_TAKVIMI.xlsx")
 
 
 if __name__ == "__main__":

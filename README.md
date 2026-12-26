@@ -18,8 +18,8 @@ npx skills add https://github.com/anthropics/skills --skill xlsx   # formül hes
    ```bash
    python scripts/run_all.py
    ```
-3. Çıktılar `cikti/` klasöründe: `00_ANA_RAPOR.xlsx` (buradan başlayın, tüm dosyalara linkli), `01..07` bölüm dosyaları,
-   `08_MAL_ALIM_LISTESI.xlsx`, `09_KAMPANYA_STRATEJISI.md` + `09_KAMPANYA_TAKVIMI.xlsx`, `kesif_paneli.html`.
+3. Çıktılar `cikti/` klasöründe: `00_ANA_RAPOR.xlsx` (buradan başlayın, tüm dosyalara linkli), `01..08` bölüm dosyaları,
+   `09_MAL_ALIM_LISTESI.xlsx`, `10_KAMPANYA_STRATEJISI.md` + `10_KAMPANYA_TAKVIMI.xlsx`, `kesif_paneli.html`.
    Kök dizinde `KONTROL_RAPORU.md` ve `VARSAYIMLAR.md`.
 
 ## Düzeltme döngüsü
